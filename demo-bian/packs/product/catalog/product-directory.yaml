@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: product-directory
+  description: "Danh mục sản phẩm, biểu phí và điều kiện áp dụng (BIAN: Product Directory)"
+  annotations:
+    system-map.local/remote: https://git.example.local/product/product-directory.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "sản phẩm, biểu phí, phí dịch vụ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: product-team
+  system: product-management
+  providesApis: ["product-directory-api"]
+  consumesApis: []

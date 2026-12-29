@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: interest-rate
+  description: "Biểu lãi suất huy động và cho vay theo kỳ hạn (BIAN: Product Directory)"
+  annotations:
+    system-map.local/remote: https://git.example.local/product/interest-rate.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "lãi suất, biểu lãi suất, kỳ hạn"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: product-team
+  system: product-management
+  providesApis: ["interest-rate-api"]
+  consumesApis: ["product-directory-api"]

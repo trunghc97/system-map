@@ -1,0 +1,18 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: product-management
+  description: "BIAN: Product Management"
+spec:
+  owner: product-team
+  domain: business-development
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: information-providers
+  description: "BIAN: Information Providers"
+spec:
+  owner: product-team
+  domain: channels

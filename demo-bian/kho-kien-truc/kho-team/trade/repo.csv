@@ -1,0 +1,6 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0063,letter-of-credit,https://git.example.local/trade/letter-of-credit.git,develop,service,mvn -q verify,"LC, thư tín dụng, bộ chứng từ",,letter-of-credit-api,payments/swift-gateway-api; lending/corporate-loan-api; risk/aml-screening-api
+APP-0064,bank-guarantee,https://git.example.local/trade/bank-guarantee.git,develop,service,mvn -q verify,"bảo lãnh, thư bảo lãnh, bảo lãnh dự thầu",,bank-guarantee-api,lending/corporate-loan-api
+APP-0065,fx-trading,https://git.example.local/trade/fx-trading.git,develop,service,mvn -q verify,"mua bán ngoại tệ, FX, trạng thái ngoại hối",,fx-trading-api,product/market-data-api; deposits/position-keeping-api
+APP-0066,factoring,https://git.example.local/trade/factoring.git,develop,service,mvn -q verify,"bao thanh toán, khoản phải thu",,factoring-api,lending/corporate-loan-api; party/legal-entity-directory-api
+APP-0067,corporate-treasury,https://git.example.local/trade/corporate-treasury.git,develop,service,mvn -q verify,"thanh khoản, nguồn vốn, liên ngân hàng treasury",,corporate-treasury-api,product/market-data-api; finance/financial-accounting-api

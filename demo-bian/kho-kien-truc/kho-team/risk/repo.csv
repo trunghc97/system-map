@@ -1,0 +1,7 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0068,fraud-evaluation,https://git.example.local/risk/fraud-evaluation.git,develop,service,mvn -q verify,"gian lận, chấm điểm giao dịch, fraud",,fraud-evaluation-api,party/party-directory-api
+APP-0069,aml-screening,https://git.example.local/risk/aml-screening.git,develop,service,mvn -q verify,"AML, rửa tiền, cấm vận, sàng lọc",,aml-screening-api,party/party-directory-api
+APP-0070,credit-rating,https://git.example.local/risk/credit-rating.git,develop,service,mvn -q verify,"xếp hạng tín dụng, CIC, điểm tín dụng",,credit-rating-api,party/party-directory-api
+APP-0071,fraud-diagnosis,https://git.example.local/risk/fraud-diagnosis.git,develop,service,mvn -q verify,"điều tra dấu hiệu gian lận, phân tích gian lận",,fraud-diagnosis-api,fraud-evaluation-api; deposits/position-keeping-api
+APP-0072,fraud-resolution,https://git.example.local/risk/fraud-resolution.git,develop,service,mvn -q verify,"xử lý vụ gian lận, khắc phục gian lận",,fraud-resolution-api,fraud-diagnosis-api; channels/notification-hub-api
+APP-0073,exposure-limit,https://git.example.local/risk/exposure-limit.git,develop,service,mvn -q verify,"giới hạn rủi ro, dư nợ tập trung",,exposure-limit-api,lending/corporate-loan-api; party/legal-entity-directory-api

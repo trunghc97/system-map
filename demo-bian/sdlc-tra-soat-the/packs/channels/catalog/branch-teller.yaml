@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: branch-teller
+  description: "Giao dịch tại quầy của chi nhánh (BIAN: Branch Location Operations)"
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/branch-teller.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "quầy giao dịch, giao dịch viên, chi nhánh"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: channels-team
+  system: channel-specific
+  providesApis: ["branch-teller-api"]
+  consumesApis: ["party/party-directory-api", "deposits/current-account-api", "payments/payment-order-api", "operations/central-cash-api"]

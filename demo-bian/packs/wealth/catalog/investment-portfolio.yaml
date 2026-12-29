@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: investment-portfolio
+  description: "Theo dõi và cân lại danh mục đầu tư (BIAN: Investment Portfolio Management)"
+  annotations:
+    system-map.local/remote: https://git.example.local/wealth/investment-portfolio.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "danh mục đầu tư, tái cân bằng"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: wealth-team
+  system: investment-services
+  providesApis: ["investment-portfolio-api"]
+  consumesApis: ["securities-position-api", "product/market-data-api"]

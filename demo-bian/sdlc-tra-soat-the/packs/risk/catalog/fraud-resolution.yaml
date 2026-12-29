@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: fraud-resolution
+  description: "Xử lý vụ gian lận đã xác nhận và khắc phục (BIAN: Fraud Resolution)"
+  annotations:
+    system-map.local/remote: https://git.example.local/risk/fraud-resolution.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "xử lý vụ gian lận, khắc phục gian lận"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: risk-team
+  system: credit-risk
+  providesApis: ["fraud-resolution-api"]
+  consumesApis: ["fraud-diagnosis-api", "channels/notification-hub-api"]

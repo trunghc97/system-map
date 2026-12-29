@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: card-ecommerce-gateway
+  description: "Xác thực thanh toán thẻ trực tuyến 3-D Secure (BIAN: Card eCommerce Gateway)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/card-ecommerce-gateway.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "3DS, thanh toán thẻ trực tuyến"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: clearing-settlement
+  providesApis: ["card-ecommerce-gateway-api"]
+  consumesApis: ["card-authorization-api", "channels/party-authentication-api"]

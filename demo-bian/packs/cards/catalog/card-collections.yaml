@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: card-collections
+  description: "Thu hồi dư nợ thẻ quá hạn (BIAN: Card Collections)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/card-collections.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "nợ thẻ quá hạn, thu hồi nợ thẻ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: operational-services
+  providesApis: ["card-collections-api"]
+  consumesApis: ["card-billing-api", "credit-card-api"]

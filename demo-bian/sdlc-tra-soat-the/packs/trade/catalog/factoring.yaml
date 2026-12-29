@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: factoring
+  description: "Bao thanh toán khoản phải thu (BIAN: Factoring)"
+  annotations:
+    system-map.local/remote: https://git.example.local/trade/factoring.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "bao thanh toán, khoản phải thu"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: trade-team
+  system: corporate-banking
+  providesApis: ["factoring-api"]
+  consumesApis: ["lending/corporate-loan-api", "party/legal-entity-directory-api"]

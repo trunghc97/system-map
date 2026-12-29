@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: letter-of-credit
+  description: "Phát hành, thông báo và thanh toán thư tín dụng (BIAN: Letter of Credit)"
+  annotations:
+    system-map.local/remote: https://git.example.local/trade/letter-of-credit.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "LC, thư tín dụng, bộ chứng từ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: trade-team
+  system: trade-banking
+  providesApis: ["letter-of-credit-api"]
+  consumesApis: ["payments/swift-gateway-api", "lending/corporate-loan-api", "risk/aml-screening-api"]

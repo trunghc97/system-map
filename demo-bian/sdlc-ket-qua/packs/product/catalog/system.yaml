@@ -1,0 +1,16 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: market-data
+spec:
+  owner: product-team
+  domain: reference-data
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: product-management
+spec:
+  owner: product-team
+  domain: reference-data

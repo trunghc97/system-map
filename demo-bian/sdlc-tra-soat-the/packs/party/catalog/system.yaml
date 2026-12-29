@@ -1,0 +1,27 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: party-reference
+  description: "BIAN: Party Reference"
+spec:
+  owner: party-team
+  domain: customers
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: relationship-management
+  description: "BIAN: Relationship Management"
+spec:
+  owner: party-team
+  domain: customers
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: sales
+  description: "BIAN: Sales"
+spec:
+  owner: party-team
+  domain: customers

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: remittance
+  description: "Kiều hối: nhận và chi trả tiền từ nước ngoài (BIAN: Remittances)"
+  annotations:
+    system-map.local/remote: https://git.example.local/payments/remittance.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "kiều hối, nhận tiền từ nước ngoài"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: consumer-banking
+  providesApis: ["remittance-api"]
+  consumesApis: ["swift-gateway-api", "risk/aml-screening-api", "deposits/current-account-api"]

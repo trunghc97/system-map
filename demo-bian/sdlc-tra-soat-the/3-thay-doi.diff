@@ -1,0 +1,996 @@
+### cards/card-case
+diff --git a/openapi.yaml b/openapi.yaml
+index 9b808ec..5caa1b6 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -1,7 +1,86 @@
+ openapi: 3.0.3
+-info: {title: card-case-api, version: 1.0.0}
++info: {title: card-case-api, version: 1.1.0}
+ paths:
+-  /card-case/initiate:
+-    post: {responses: {'200': {description: OK}}}
+-  /card-case/{id}/retrieve:
+-    get: {responses: {'200': {description: OK}}}
++  /card-cases:
++    post:
++      summary: Gửi yêu cầu tra soát giao dịch thẻ
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              type: object
++              required: [cardId, transactionId, reasonCode, channel]
++              properties:
++                cardId: {type: string}
++                transactionId: {type: string}
++                reasonCode: {type: string}
++                channel: {type: string, enum: [MOBILE]}
++      responses:
++        '201':
++          description: Đã tiếp nhận
++          content:
++            application/json:
++              schema:
++                type: object
++                properties:
++                  caseId: {type: string}
++                  cardId: {type: string}
++                  transactionId: {type: string}
++                  reasonCode: {type: string}
++                  status: {type: string, enum: [TIEP_NHAN]}
++                  nghiGianLan: {type: boolean}
++                  createdAt: {type: string, format: date-time}
++        '409': {description: 'CASE-409 đã có hồ sơ TIEP_NHAN/DANG_XU_LY, body có existingCaseId', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
++        '422': {description: 'CASE-425 giao dịch chưa hạch toán; CASE-410 quá 60 ngày kể từ ngày lập sao kê', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
++    get:
++      summary: Danh sách hồ sơ của thẻ
++      parameters:
++        - {name: cardId, in: query, required: true, schema: {type: string}}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema:
++                type: object
++                properties:
++                  items:
++                    type: array
++                    items:
++                      type: object
++                      properties:
++                        caseId: {type: string}
++                        transactionId: {type: string}
++                        submittedAt: {type: string, format: date-time}
++                        status: {type: string, enum: [TIEP_NHAN, DANG_XU_LY, CHAP_THUAN, TU_CHOI]}
++  /card-cases/open-transactions:
++    get:
++      summary: Giao dịch có hồ sơ đang mở (nội bộ, cho card-billing)
++      parameters:
++        - {name: cardId, in: query, required: true, schema: {type: string}}
++        - {name: statementDate, in: query, required: false, schema: {type: string, format: date}}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema:
++                type: object
++                properties:
++                  items:
++                    type: array
++                    items:
++                      type: object
++                      properties:
++                        transactionId: {type: string}
++                        amount: {type: number}
++                        caseId: {type: string}
++components:
++  schemas:
++    Error:
++      type: object
++      properties:
++        code: {type: string}
++        message: {type: string}
++        existingCaseId: {type: string}
+diff --git a/src/CaseService.java b/src/CaseService.java
+new file mode 100644
+index 0000000..66ca52f
+--- /dev/null
++++ b/src/CaseService.java
+@@ -0,0 +1,102 @@
++import java.math.BigDecimal;
++import java.time.Instant;
++import java.time.LocalDate;
++import java.time.ZoneId;
++import java.util.*;
++import java.util.concurrent.ConcurrentHashMap;
++
++enum CaseStatus { TIEP_NHAN, DANG_XU_LY, CHAP_THUAN, TU_CHOI;
++    boolean isOpen() { return this == TIEP_NHAN || this == DANG_XU_LY; } }
++
++record CardCase(String caseId, String cardId, String transactionId, String reasonCode,
++                CaseStatus status, boolean nghiGianLan, BigDecimal amount, Instant createdAt) {
++    CardCase withStatus(CaseStatus s) {
++        return new CardCase(caseId, cardId, transactionId, reasonCode, s, nghiGianLan, amount, createdAt);
++    }
++}
++
++record TransactionInfo(String transactionId, BigDecimal amount) {}
++record ClearingInfo(boolean posted, LocalDate statementDate) {}
++
++/** credit-card-api */
++interface CardGateway { Optional<TransactionInfo> findTransaction(String cardId, String transactionId); }
++/** card-clearing-api: trạng thái hạch toán và ngày lập sao kê */
++interface ClearingGateway { Optional<ClearingInfo> findClearing(String cardId, String transactionId); }
++/** notification-hub-api */
++interface Notifier { void caseStatusChanged(CardCase c); }
++
++interface CaseRepository {
++    void save(CardCase c);
++    Optional<CardCase> findById(String caseId);
++    List<CardCase> findByCard(String cardId);
++}
++
++class InMemoryCaseRepository implements CaseRepository {
++    private final Map<String, CardCase> data = new ConcurrentHashMap<>();
++    public void save(CardCase c) { data.put(c.caseId(), c); }
++    public Optional<CardCase> findById(String id) { return Optional.ofNullable(data.get(id)); }
++    public List<CardCase> findByCard(String cardId) {
++        return data.values().stream().filter(c -> c.cardId().equals(cardId))
++                .sorted(Comparator.comparing(CardCase::createdAt)).toList();
++    }
++}
++
++class CaseException extends RuntimeException {
++    final int http; final String code; final String existingCaseId;
++    CaseException(int http, String code, String message, String existingCaseId) {
++        super(message); this.http = http; this.code = code; this.existingCaseId = existingCaseId;
++    }
++}
++
++class CaseService {
++    static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
++    static final int DEADLINE_DAYS = 60;
++    static final String REASON_FRAUD = "KHONG_NHAN_RA_GIAO_DICH";
++
++    private final CaseRepository repo; private final CardGateway cards;
++    private final ClearingGateway clearing; private final Notifier notifier;
++    private final java.time.Clock clock;
++
++    CaseService(CaseRepository repo, CardGateway cards, ClearingGateway clearing, Notifier notifier, java.time.Clock clock) {
++        this.repo = repo; this.cards = cards; this.clearing = clearing; this.notifier = notifier; this.clock = clock;
++    }
++
++    synchronized CardCase create(String cardId, String transactionId, String reasonCode, String channel) {
++        if (blank(cardId) || blank(transactionId) || blank(reasonCode) || !"MOBILE".equals(channel))
++            throw new CaseException(400, "CASE-400", "Yêu cầu không hợp lệ", null);
++        TransactionInfo tx = cards.findTransaction(cardId, transactionId)
++                .orElseThrow(() -> new CaseException(404, "CASE-404", "Không tìm thấy giao dịch", null));
++        ClearingInfo ci = clearing.findClearing(cardId, transactionId).orElse(null);
++        if (ci == null || !ci.posted() || ci.statementDate() == null)
++            throw new CaseException(422, "CASE-425", "Giao dịch chưa hạch toán", null);
++        LocalDate today = LocalDate.now(clock.withZone(VN));
++        if (today.isAfter(ci.statementDate().plusDays(DEADLINE_DAYS)))
++            throw new CaseException(422, "CASE-410", "Quá 60 ngày kể từ ngày lập sao kê", null);
++        repo.findByCard(cardId).stream()
++                .filter(c -> c.transactionId().equals(transactionId) && c.status().isOpen()).findFirst()
++                .ifPresent(c -> { throw new CaseException(409, "CASE-409", "Đã có hồ sơ đang mở", c.caseId()); });
++        CardCase c = new CardCase(UUID.randomUUID().toString(), cardId, transactionId, reasonCode,
++                CaseStatus.TIEP_NHAN, REASON_FRAUD.equals(reasonCode), tx.amount(), clock.instant());
++        repo.save(c);
++        return c;
++    }
++
++    List<CardCase> list(String cardId) { return repo.findByCard(cardId); }
++
++    /** Hồ sơ đang mở của thẻ, cho card-billing. */
++    List<CardCase> openCases(String cardId) {
++        return repo.findByCard(cardId).stream().filter(c -> c.status().isOpen()).toList();
++    }
++
++    synchronized CardCase changeStatus(String caseId, CaseStatus status) {
++        CardCase old = repo.findById(caseId)
++                .orElseThrow(() -> new CaseException(404, "CASE-404", "Không tìm thấy hồ sơ", null));
++        if (old.status() == status) return old;
++        CardCase c = old.withStatus(status);
++        repo.save(c);
++        notifier.caseStatusChanged(c);
++        return c;
++    }
++
++    private static boolean blank(String s) { return s == null || s.isBlank(); }
++}
+diff --git a/src/CaseServiceTest.java b/src/CaseServiceTest.java
+new file mode 100644
+index 0000000..98839ca
+--- /dev/null
++++ b/src/CaseServiceTest.java
+@@ -0,0 +1,132 @@
++import java.math.BigDecimal;
++import java.time.*;
++import java.util.*;
++
++public class CaseServiceTest {
++    static final LocalDate STATEMENT = LocalDate.of(2026, 10, 1);   // ngày thứ 60 = 2026-11-30
++    static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
++
++    static Map<String, ClearingInfo> clearing = new HashMap<>();
++    static List<CardCase> notified = new ArrayList<>();
++
++    static CaseService svc(Instant now) {
++        clearing = new HashMap<>();
++        notified = new ArrayList<>();
++        clearing.put("T1", new ClearingInfo(true, STATEMENT));
++        clearing.put("T2", new ClearingInfo(true, STATEMENT));
++        clearing.put("PEND", new ClearingInfo(false, null));
++        CardGateway cg = (card, tx) -> tx.equals("NONE") ? Optional.empty()
++                : Optional.of(new TransactionInfo(tx, new BigDecimal("4000000")));
++        ClearingGateway cl = (card, tx) -> Optional.ofNullable(clearing.get(tx));
++        Notifier n = c -> notified.add(c);
++        return new CaseService(new InMemoryCaseRepository(), cg, cl, n, Clock.fixed(now, ZoneOffset.UTC));
++    }
++
++    static Instant vn(int y, int m, int d, int h, int min) {
++        return ZonedDateTime.of(y, m, d, h, min, 0, 0, VN).toInstant();
++    }
++
++    static void check(boolean cond, String msg) { if (!cond) throw new AssertionError(msg); }
++
++    static CaseException expectError(Runnable r, String code) {
++        try { r.run(); } catch (CaseException e) {
++            check(e.code.equals(code), "mong " + code + " nhưng nhận " + e.code);
++            return e;
++        }
++        throw new AssertionError("mong lỗi " + code + " nhưng không có lỗi");
++    }
++
++    public static void main(String[] args) {
++        // Tạo hồ sơ hợp lệ
++        CaseService s = svc(vn(2026, 10, 15, 9, 0));
++        CardCase c = s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE");
++        check(c.status() == CaseStatus.TIEP_NHAN, "trạng thái ban đầu");
++        check(c.caseId() != null && !c.caseId().isBlank(), "có mã hồ sơ");
++        check(!c.nghiGianLan(), "lý do khác thì nghiGianLan=false");
++        check(s.list("C1").size() == 1, "hồ sơ tra cứu được");
++        System.out.println("PASS tao ho so TIEP_NHAN");
++
++        // Gian lận
++        CardCase f = s.create("C1", "T2", "KHONG_NHAN_RA_GIAO_DICH", "MOBILE");
++        check(f.nghiGianLan(), "KHONG_NHAN_RA_GIAO_DICH thì nghiGianLan=true");
++        System.out.println("PASS co nghiGianLan");
++
++        // Chờ hạch toán
++        s = svc(vn(2026, 10, 15, 9, 0));
++        final CaseService s1 = s;
++        expectError(() -> s1.create("C1", "PEND", "SAI_SO_TIEN", "MOBILE"), "CASE-425");
++        check(s.list("C1").isEmpty(), "CASE-425 không tạo hồ sơ");
++        System.out.println("PASS CASE-425");
++
++        // Ngày thứ 60 được nhận
++        s = svc(vn(2026, 11, 30, 23, 59));
++        check(s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE").status() == CaseStatus.TIEP_NHAN, "ngày 60");
++        System.out.println("PASS ngay thu 60 duoc nhan");
++
++        // Ngày thứ 61 bị từ chối
++        s = svc(vn(2026, 12, 1, 0, 1));
++        final CaseService s2 = s;
++        expectError(() -> s2.create("C1", "T1", "SAI_SO_TIEN", "MOBILE"), "CASE-410");
++        check(s.list("C1").isEmpty(), "CASE-410 không tạo hồ sơ");
++        System.out.println("PASS ngay thu 61 CASE-410");
++
++        // Múi giờ VN: 17:30 UTC ngày 30/11 đã là 01/12 giờ VN
++        s = svc(Instant.parse("2026-11-30T17:30:00Z"));
++        final CaseService s3 = s;
++        expectError(() -> s3.create("C1", "T1", "SAI_SO_TIEN", "MOBILE"), "CASE-410");
++        System.out.println("PASS tinh ngay theo gio VN");
++
++        // Trùng hồ sơ mở
++        s = svc(vn(2026, 10, 15, 9, 0));
++        final CaseService s4 = s;
++        CardCase first = s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE");
++        CaseException dup = expectError(() -> s4.create("C1", "T1", "SAI_SO_TIEN", "MOBILE"), "CASE-409");
++        check(dup.http == 409, "HTTP 409");
++        check(first.caseId().equals(dup.existingCaseId), "existingCaseId");
++        s.changeStatus(first.caseId(), CaseStatus.DANG_XU_LY);
++        expectError(() -> s4.create("C1", "T1", "SAI_SO_TIEN", "MOBILE"), "CASE-409");
++        check(s.list("C1").size() == 1, "không tạo thêm hồ sơ");
++        System.out.println("PASS CASE-409 voi TIEP_NHAN va DANG_XU_LY");
++
++        // Hồ sơ cũ đóng không tính là mở
++        s = svc(vn(2026, 10, 15, 9, 0));
++        CardCase a = s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE");
++        check(s.openCases("C1").size() == 1, "đang mở");
++        s.changeStatus(a.caseId(), CaseStatus.TU_CHOI);
++        check(s.openCases("C1").isEmpty(), "TU_CHOI không mở");
++        CardCase b = s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE");
++        s.changeStatus(b.caseId(), CaseStatus.CHAP_THUAN);
++        check(s.openCases("C1").isEmpty(), "CHAP_THUAN không mở");
++        s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE");
++        System.out.println("PASS ho so cu dong khong tinh la mo");
++
++        // Danh sách hồ sơ và open-transactions
++        s = svc(vn(2026, 10, 15, 9, 0));
++        CardCase x = s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE");
++        s.create("C1", "T2", "SAI_SO_TIEN", "MOBILE");
++        s.create("C2", "T1", "SAI_SO_TIEN", "MOBILE");
++        check(s.list("C1").size() == 2, "danh sách theo thẻ");
++        check(s.list("C2").size() == 1, "không lẫn thẻ khác");
++        check(s.list("C1").stream().allMatch(k -> k.cardId().equals("C1")), "chỉ hồ sơ của thẻ");
++        s.changeStatus(x.caseId(), CaseStatus.CHAP_THUAN);
++        check(s.openCases("C1").size() == 1, "open chỉ gồm hồ sơ mở");
++        check(s.openCases("C1").get(0).transactionId().equals("T2"), "open đúng giao dịch");
++        check(s.openCases("C1").get(0).amount().compareTo(new BigDecimal("4000000")) == 0, "open có amount");
++        System.out.println("PASS danh sach va open-transactions");
++
++        // Đổi trạng thái gửi thông báo
++        s = svc(vn(2026, 10, 15, 9, 0));
++        CardCase n = s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE");
++        s.changeStatus(n.caseId(), CaseStatus.DANG_XU_LY);
++        check(notified.size() == 1 && notified.get(0).status() == CaseStatus.DANG_XU_LY, "thông báo khi đổi trạng thái");
++        check(s.list("C1").get(0).status() == CaseStatus.DANG_XU_LY, "trạng thái mới ở lần xem sau");
++        System.out.println("PASS doi trang thai co thong bao");
++
++        // Đầu vào sai
++        s = svc(vn(2026, 10, 15, 9, 0));
++        final CaseService s5 = s;
++        expectError(() -> s5.create("C1", "NONE", "SAI_SO_TIEN", "MOBILE"), "CASE-404");
++        expectError(() -> s5.create("C1", "T1", "", "MOBILE"), "CASE-400");
++        System.out.println("PASS dau vao khong hop le");
++    }
++}
+diff --git a/src/Main.java b/src/Main.java
+new file mode 100644
+index 0000000..fa85ccb
+--- /dev/null
++++ b/src/Main.java
+@@ -0,0 +1,131 @@
++import com.sun.net.httpserver.HttpExchange;
++import com.sun.net.httpserver.HttpServer;
++import java.io.IOException;
++import java.math.BigDecimal;
++import java.net.InetSocketAddress;
++import java.net.URI;
++import java.net.URLDecoder;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++import java.nio.charset.StandardCharsets;
++import java.time.Clock;
++import java.time.LocalDate;
++import java.util.*;
++import java.util.regex.*;
++import java.util.stream.Collectors;
++
++/** Gọi ra ngoài qua HTTP. Đường dẫn downstream là giả định, chưa có hợp đồng. */
++class HttpGateways implements CardGateway, ClearingGateway, Notifier {
++    private final HttpClient http = HttpClient.newHttpClient();
++    private final String cardUrl = env("CREDIT_CARD_API_URL"), clearingUrl = env("CARD_CLEARING_API_URL"),
++            notifyUrl = env("NOTIFICATION_HUB_API_URL");
++
++    static String env(String k) { return System.getenv().getOrDefault(k, "http://localhost:8080"); }
++
++    private String call(String method, String url, String body) {
++        try {
++            var b = HttpRequest.newBuilder(URI.create(url)).header("Content-Type", "application/json");
++            b = body == null ? b.method(method, HttpRequest.BodyPublishers.noBody())
++                    : b.method(method, HttpRequest.BodyPublishers.ofString(body));
++            var r = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
++            if (r.statusCode() == 404) return null;
++            if (r.statusCode() >= 300) throw new IOException("HTTP " + r.statusCode());
++            return r.body();
++        } catch (IOException | InterruptedException e) {
++            throw new CaseException(502, "CASE-502", "Lỗi gọi dịch vụ ngoài", null);
++        }
++    }
++
++    public Optional<TransactionInfo> findTransaction(String cardId, String txId) {
++        String b = call("GET", cardUrl + "/cards/" + cardId + "/transactions/" + txId, null);
++        return b == null ? Optional.empty() : Optional.of(new TransactionInfo(txId, new BigDecimal(Main.str(b, "amount"))));
++    }
++
++    public Optional<ClearingInfo> findClearing(String cardId, String txId) {
++        String b = call("GET", clearingUrl + "/card-clearing/transactions/" + txId + "?cardId=" + cardId, null);
++        if (b == null) return Optional.empty();
++        String sd = Main.str(b, "statementDate");
++        return Optional.of(new ClearingInfo("HACH_TOAN".equals(Main.str(b, "postingStatus")),
++                sd == null ? null : LocalDate.parse(sd)));
++    }
++
++    public void caseStatusChanged(CardCase c) {
++        call("POST", notifyUrl + "/notifications", "{\"cardId\":\"" + c.cardId() + "\",\"template\":\"CARD_CASE_STATUS\","
++                + "\"caseId\":\"" + c.caseId() + "\",\"status\":\"" + c.status() + "\"}");
++    }
++}
++
++public class Main {
++    static String str(String json, String key) {
++        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*(?:\"([^\"]*)\"|([^,}\\s]+))").matcher(json);
++        return m.find() ? (m.group(1) != null ? m.group(1) : m.group(2)) : null;
++    }
++
++    static String q(String s) { return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""; }
++
++    static String json(CardCase c) {
++        return "{\"caseId\":" + q(c.caseId()) + ",\"cardId\":" + q(c.cardId()) + ",\"transactionId\":" + q(c.transactionId())
++                + ",\"reasonCode\":" + q(c.reasonCode()) + ",\"status\":\"" + c.status() + "\",\"nghiGianLan\":" + c.nghiGianLan()
++                + ",\"createdAt\":\"" + c.createdAt() + "\"}";
++    }
++
++    static Map<String, String> query(HttpExchange ex) {
++        Map<String, String> m = new HashMap<>();
++        String raw = ex.getRequestURI().getRawQuery();
++        if (raw != null) for (String p : raw.split("&")) {
++            String[] kv = p.split("=", 2);
++            m.put(URLDecoder.decode(kv[0], StandardCharsets.UTF_8), kv.length > 1 ? URLDecoder.decode(kv[1], StandardCharsets.UTF_8) : "");
++        }
++        return m;
++    }
++
++    static void send(HttpExchange ex, int code, String body) throws IOException {
++        byte[] b = body.getBytes(StandardCharsets.UTF_8);
++        ex.getResponseHeaders().set("Content-Type", "application/json");
++        ex.sendResponseHeaders(code, b.length);
++        ex.getResponseBody().write(b);
++        ex.close();
++    }
++
++    static void error(HttpExchange ex, CaseException e) throws IOException {
++        String extra = e.existingCaseId == null ? "" : ",\"existingCaseId\":" + q(e.existingCaseId);
++        send(ex, e.http, "{\"code\":" + q(e.code) + ",\"message\":" + q(e.getMessage()) + extra + "}");
++    }
++
++    public static void main(String[] args) throws IOException {
++        var gw = new HttpGateways();
++        var svc = new CaseService(new InMemoryCaseRepository(), gw, gw, gw, Clock.systemUTC());
++        HttpServer server = HttpServer.create(new InetSocketAddress(Integer.getInteger("port", 8081)), 0);
++
++        server.createContext("/card-cases/open-transactions", ex -> {
++            try {
++                String cardId = query(ex).get("cardId");
++                if (!"GET".equals(ex.getRequestMethod())) { send(ex, 405, "{}"); return; }
++                if (cardId == null || cardId.isBlank()) throw new CaseException(400, "CASE-400", "Thiếu cardId", null);
++                String items = svc.openCases(cardId).stream().map(c -> "{\"transactionId\":" + q(c.transactionId())
++                        + ",\"amount\":" + c.amount().toPlainString() + ",\"caseId\":" + q(c.caseId()) + "}")
++                        .collect(Collectors.joining(","));
++                send(ex, 200, "{\"items\":[" + items + "]}");
++            } catch (CaseException e) { error(ex, e); }
++        });
++
++        server.createContext("/card-cases", ex -> {
++            try {
++                if ("POST".equals(ex.getRequestMethod())) {
++                    String b = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
++                    CardCase c = svc.create(str(b, "cardId"), str(b, "transactionId"), str(b, "reasonCode"), str(b, "channel"));
++                    send(ex, 201, json(c));
++                } else if ("GET".equals(ex.getRequestMethod())) {
++                    String cardId = query(ex).get("cardId");
++                    if (cardId == null || cardId.isBlank()) throw new CaseException(400, "CASE-400", "Thiếu cardId", null);
++                    String items = svc.list(cardId).stream().map(c -> "{\"caseId\":" + q(c.caseId()) + ",\"transactionId\":"
++                            + q(c.transactionId()) + ",\"submittedAt\":\"" + c.createdAt() + "\",\"status\":\"" + c.status() + "\"}")
++                            .collect(Collectors.joining(","));
++                    send(ex, 200, "{\"items\":[" + items + "]}");
++                } else send(ex, 405, "{}");
++            } catch (CaseException e) { error(ex, e); }
++        });
++        server.start();
++    }
++}
+
+### cards/card-billing
+diff --git a/openapi.yaml b/openapi.yaml
+index df09867..ecaeebc 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -4,4 +4,16 @@ paths:
+   /card-billing/initiate:
+     post: {responses: {'200': {description: OK}}}
+   /card-billing/{id}/retrieve:
+-    get: {responses: {'200': {description: OK}}}
++    get:
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema:
++                type: object
++                properties:
++                  excludedDisputedAmount:
++                    type: integer
++                    format: int64
++                    description: Tổng khoản đang tra soát đã trừ khỏi dư nợ khi tính số tiền tối thiểu (tuỳ chọn)
+diff --git a/src/DisputedTransactionClient.java b/src/DisputedTransactionClient.java
+new file mode 100644
+index 0000000..8bec1ea
+--- /dev/null
++++ b/src/DisputedTransactionClient.java
+@@ -0,0 +1,9 @@
++import java.util.List;
++
++/** Gọi card-case: GET /card-cases/open-transactions?cardId=&statementDate= */
++public interface DisputedTransactionClient {
++
++    record DisputedTransaction(String transactionId, long amount, String caseId) {}
++
++    List<DisputedTransaction> openTransactions(String cardId, String statementDate);
++}
+diff --git a/src/MinimumPaymentCalculator.java b/src/MinimumPaymentCalculator.java
+new file mode 100644
+index 0000000..f7c6040
+--- /dev/null
++++ b/src/MinimumPaymentCalculator.java
+@@ -0,0 +1,25 @@
++import java.util.List;
++
++/** Tính số tiền tối thiểu cho sao kê CHƯA chốt. Sao kê đã lập thì không gọi lại. */
++public class MinimumPaymentCalculator {
++
++    static final long FLOOR = 100_000L;
++
++    public record Result(long minimumPayment, long excludedDisputedAmount) {}
++
++    private final DisputedTransactionClient client;
++
++    public MinimumPaymentCalculator(DisputedTransactionClient client) {
++        this.client = client;
++    }
++
++    public Result calculate(String cardId, String statementDate, long statementBalance) {
++        List<DisputedTransactionClient.DisputedTransaction> disputed =
++                client.openTransactions(cardId, statementDate);
++        long excluded = disputed.stream()
++                .mapToLong(DisputedTransactionClient.DisputedTransaction::amount).sum();
++        long base = Math.max(0, statementBalance - excluded);
++        long min = Math.min(base, Math.max(base * 5 / 100, FLOOR));
++        return new Result(Math.max(0, min), excluded);
++    }
++}
+diff --git a/src/MinimumPaymentCalculatorTest.java b/src/MinimumPaymentCalculatorTest.java
+new file mode 100644
+index 0000000..fa07b32
+--- /dev/null
++++ b/src/MinimumPaymentCalculatorTest.java
+@@ -0,0 +1,75 @@
++import java.util.ArrayList;
++import java.util.List;
++
++public class MinimumPaymentCalculatorTest {
++
++    static String lastCard, lastDate;
++
++    static MinimumPaymentCalculator calc(long... amounts) {
++        DisputedTransactionClient c = (cardId, date) -> {
++            lastCard = cardId;
++            lastDate = date;
++            List<DisputedTransactionClient.DisputedTransaction> l = new ArrayList<>();
++            for (int i = 0; i < amounts.length; i++) {
++                l.add(new DisputedTransactionClient.DisputedTransaction("T" + i, amounts[i], "C" + i));
++            }
++            return l;
++        };
++        return new MinimumPaymentCalculator(c);
++    }
++
++    static void check(boolean ok, String msg) {
++        if (!ok) throw new AssertionError(msg);
++        System.out.println("DAT: " + msg);
++    }
++
++    public static void main(String[] args) {
++        // Ví dụ trong tiêu chí: 10tr, 4tr tra soát -> 300.000
++        var r = calc(4_000_000L).calculate("CARD1", "2026-12-01", 10_000_000L);
++        check(r.minimumPayment() == 300_000L, "10tr trừ 4tr tra soát -> min 300.000");
++        check(r.excludedDisputedAmount() == 4_000_000L, "excludedDisputedAmount = 4tr");
++        check("CARD1".equals(lastCard) && "2026-12-01".equals(lastDate), "truyền đúng cardId và statementDate cho card-case");
++
++        // Nhiều giao dịch tra soát được cộng dồn
++        r = calc(1_000_000L, 3_000_000L).calculate("CARD1", "2026-12-01", 10_000_000L);
++        check(r.minimumPayment() == 300_000L && r.excludedDisputedAmount() == 4_000_000L, "nhiều khoản tra soát cộng dồn");
++
++        // Không có hồ sơ mở: tính bình thường 5%
++        r = calc().calculate("CARD1", "2026-12-01", 10_000_000L);
++        check(r.minimumPayment() == 500_000L, "không có hồ sơ mở -> 5% x 10tr = 500.000");
++        check(r.excludedDisputedAmount() == 0L, "không có hồ sơ mở -> excluded = 0");
++
++        // Sàn 100.000
++        r = calc(1_000_000L).calculate("CARD1", "2026-12-01", 3_000_000L); // base 2tr, 5% = 100k
++        check(r.minimumPayment() == 100_000L, "5% đúng bằng 100.000");
++        r = calc(2_000_000L).calculate("CARD1", "2026-12-01", 3_000_000L); // base 1tr, 5% = 50k
++        check(r.minimumPayment() == 100_000L, "5% thấp hơn 100.000 -> sàn 100.000");
++
++        // Dư nợ sau trừ thấp hơn sàn -> bằng đúng dư nợ
++        r = calc(2_950_000L).calculate("CARD1", "2026-12-01", 3_000_000L); // base 50k
++        check(r.minimumPayment() == 50_000L, "dư nợ sau trừ 50.000 < sàn -> min = 50.000");
++        r = calc().calculate("CARD1", "2026-12-01", 80_000L);
++        check(r.minimumPayment() == 80_000L, "dư nợ 80.000, không tra soát -> min = 80.000");
++
++        // Mọi giao dịch đang tra soát
++        r = calc(5_000_000L).calculate("CARD1", "2026-12-01", 5_000_000L);
++        check(r.minimumPayment() == 0L, "toàn bộ đang tra soát -> min = 0");
++        check(r.excludedDisputedAmount() == 5_000_000L, "toàn bộ tra soát -> excluded = dư nợ");
++
++        // Tổng tra soát vượt dư nợ: không âm
++        r = calc(6_000_000L).calculate("CARD1", "2026-12-01", 5_000_000L);
++        check(r.minimumPayment() >= 0L, "tra soát vượt dư nợ -> min không âm");
++
++        // Dư nợ 0
++        r = calc().calculate("CARD1", "2026-12-01", 0L);
++        check(r.minimumPayment() == 0L, "dư nợ 0 -> min = 0");
++
++        // Không vượt dư nợ sau trừ
++        r = calc(100_000L).calculate("CARD1", "2026-12-01", 150_000L);
++        check(r.minimumPayment() <= 50_000L, "min không vượt dư nợ sau trừ");
++
++        // Hồ sơ TU_CHOI không còn trong open-transactions -> kỳ sau tính lại đầy đủ
++        r = calc().calculate("CARD1", "2027-01-01", 10_000_000L);
++        check(r.minimumPayment() == 500_000L, "kỳ sau hồ sơ TU_CHOI không còn mở -> khoản được tính lại");
++    }
++}
+
+### channels/retail-bff
+diff --git a/openapi.yaml b/openapi.yaml
+index 0b23431..640e564 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -5,3 +5,56 @@ paths:
+     post: {responses: {'200': {description: OK}}}
+   /retail-bff/{id}/retrieve:
+     get: {responses: {'200': {description: OK}}}
++  /cards/{cardId}/disputes:
++    parameters:
++      - {name: cardId, in: path, required: true, schema: {type: string}}
++    post:
++      summary: Gửi yêu cầu tra soát giao dịch (proxy POST /card-cases)
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              type: object
++              required: [transactionId, reasonCode]
++              properties:
++                transactionId: {type: string}
++                reasonCode: {type: string}
++      responses:
++        '201':
++          description: Đã tiếp nhận
++          content:
++            application/json:
++              schema:
++                type: object
++                properties:
++                  caseId: {type: string}
++                  cardId: {type: string}
++                  transactionId: {type: string}
++                  reasonCode: {type: string}
++                  status: {type: string, enum: [TIEP_NHAN]}
++                  nghiGianLan: {type: boolean}
++                  createdAt: {type: string, format: date-time}
++        '403': {description: 'CH-403 - thẻ không thuộc khách đang đăng nhập'}
++        '409': {description: 'CASE-409 - đã có hồ sơ mở, body có existingCaseId'}
++        '422': {description: 'CASE-425 giao dịch chưa hạch toán; CASE-410 quá 60 ngày kể từ ngày lập sao kê'}
++    get:
++      summary: Danh sách hồ sơ tra soát của thẻ (proxy GET /card-cases?cardId=)
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema:
++                type: object
++                properties:
++                  items:
++                    type: array
++                    items:
++                      type: object
++                      properties:
++                        caseId: {type: string}
++                        transactionId: {type: string}
++                        submittedAt: {type: string, format: date-time}
++                        status: {type: string, enum: [TIEP_NHAN, DANG_XU_LY, CHAP_THUAN, TU_CHOI]}
++        '403': {description: 'CH-403 - thẻ không thuộc khách đang đăng nhập'}
+diff --git a/src/CardCaseClient.java b/src/CardCaseClient.java
+new file mode 100644
+index 0000000..15b519a
+--- /dev/null
++++ b/src/CardCaseClient.java
+@@ -0,0 +1,10 @@
++/** Gọi card-case-api. Trả nguyên HTTP status và body (kể cả lỗi CASE-*). */
++public interface CardCaseClient {
++    record Response(int status, String body) {}
++
++    /** POST /card-cases với channel = MOBILE. */
++    Response createCase(String cardId, String transactionId, String reasonCode);
++
++    /** GET /card-cases?cardId= */
++    Response listCases(String cardId);
++}
+diff --git a/src/CardOwnershipChecker.java b/src/CardOwnershipChecker.java
+new file mode 100644
+index 0000000..0c31bfb
+--- /dev/null
++++ b/src/CardOwnershipChecker.java
+@@ -0,0 +1,4 @@
++/** Kiểm tra thẻ thuộc khách đang đăng nhập. */
++public interface CardOwnershipChecker {
++    boolean isOwner(String customerId, String cardId);
++}
+diff --git a/src/DisputeService.java b/src/DisputeService.java
+new file mode 100644
+index 0000000..c5020b4
+--- /dev/null
++++ b/src/DisputeService.java
+@@ -0,0 +1,26 @@
++/** Nghiệp vụ tra soát tại BFF: kiểm tra chủ thẻ rồi proxy sang card-case-api. */
++public class DisputeService {
++    static final CardCaseClient.Response FORBIDDEN =
++            new CardCaseClient.Response(403, "{\"code\":\"CH-403\"}");
++
++    private final CardOwnershipChecker ownership;
++    private final CardCaseClient cardCase;
++
++    public DisputeService(CardOwnershipChecker ownership, CardCaseClient cardCase) {
++        this.ownership = ownership;
++        this.cardCase = cardCase;
++    }
++
++    /** POST /cards/{cardId}/disputes */
++    public CardCaseClient.Response create(String customerId, String cardId,
++                                          String transactionId, String reasonCode) {
++        if (!ownership.isOwner(customerId, cardId)) return FORBIDDEN;
++        return cardCase.createCase(cardId, transactionId, reasonCode);
++    }
++
++    /** GET /cards/{cardId}/disputes */
++    public CardCaseClient.Response list(String customerId, String cardId) {
++        if (!ownership.isOwner(customerId, cardId)) return FORBIDDEN;
++        return cardCase.listCases(cardId);
++    }
++}
+diff --git a/src/DisputeServiceTest.java b/src/DisputeServiceTest.java
+new file mode 100644
+index 0000000..2eb7d9f
+--- /dev/null
++++ b/src/DisputeServiceTest.java
+@@ -0,0 +1,71 @@
++import java.util.ArrayList;
++import java.util.List;
++
++public class DisputeServiceTest {
++    static class FakeCase implements CardCaseClient {
++        List<String> calls = new ArrayList<>();
++        Response next = new Response(201, "{\"caseId\":\"C1\",\"status\":\"TIEP_NHAN\"}");
++
++        public Response createCase(String cardId, String transactionId, String reasonCode) {
++            calls.add("create:" + cardId + ":" + transactionId + ":" + reasonCode);
++            return next;
++        }
++
++        public Response listCases(String cardId) {
++            calls.add("list:" + cardId);
++            return next;
++        }
++    }
++
++    static void check(boolean ok, String msg) {
++        if (!ok) throw new AssertionError(msg);
++    }
++
++    static DisputeService svc(FakeCase fc) {
++        return new DisputeService((cust, card) -> cust.equals("KH1") && card.equals("CARD1"), fc);
++    }
++
++    public static void main(String[] args) {
++        // chủ thẻ gửi tra soát thành công, chuyển nguyên phản hồi
++        FakeCase fc = new FakeCase();
++        var r = svc(fc).create("KH1", "CARD1", "T1", "KHONG_NHAN_RA_GIAO_DICH");
++        check(r.status() == 201 && r.body().contains("C1"), "create phai tra nguyen 201");
++        check(fc.calls.equals(List.of("create:CARD1:T1:KHONG_NHAN_RA_GIAO_DICH")), "create phai proxy dung tham so");
++        System.out.println("PASS gui tra soat boi chu the duoc proxy");
++
++        // sai chủ thẻ khi gửi
++        fc = new FakeCase();
++        r = svc(fc).create("KH2", "CARD1", "T1", "KHAC");
++        check(r.status() == 403 && r.body().contains("CH-403"), "sai chu phai CH-403");
++        check(fc.calls.isEmpty(), "sai chu khong duoc goi card-case");
++        System.out.println("PASS gui tra soat sai chu the bi CH-403, khong goi card-case");
++
++        // xem danh sách
++        fc = new FakeCase();
++        fc.next = new CardCaseClient.Response(200, "{\"items\":[]}");
++        r = svc(fc).list("KH1", "CARD1");
++        check(r.status() == 200 && r.body().equals("{\"items\":[]}"), "list tra nguyen");
++        check(fc.calls.equals(List.of("list:CARD1")), "list proxy dung cardId");
++        System.out.println("PASS xem danh sach ho so cua the minh");
++
++        // xem danh sách thẻ người khác
++        fc = new FakeCase();
++        r = svc(fc).list("KH2", "CARD1");
++        check(r.status() == 403 && r.body().contains("CH-403"), "list sai chu phai CH-403");
++        check(fc.calls.isEmpty(), "list sai chu khong goi card-case");
++        System.out.println("PASS khong xem duoc ho so cua the khach khac");
++
++        // chuyển nguyên mã lỗi CASE-*
++        String[][] errs = {
++            {"422", "{\"code\":\"CASE-425\"}"},
++            {"422", "{\"code\":\"CASE-410\"}"},
++            {"409", "{\"code\":\"CASE-409\",\"existingCaseId\":\"C9\"}"}};
++        for (String[] e : errs) {
++            fc = new FakeCase();
++            fc.next = new CardCaseClient.Response(Integer.parseInt(e[0]), e[1]);
++            r = svc(fc).create("KH1", "CARD1", "T1", "KHAC");
++            check(r.status() == Integer.parseInt(e[0]) && r.body().equals(e[1]), "phai giu nguyen loi " + e[1]);
++            System.out.println("PASS chuyen nguyen loi " + e[1]);
++        }
++    }
++}
+
+### channels/retail-mobile-app
+diff --git a/src/disputeApi.ts b/src/disputeApi.ts
+new file mode 100644
+index 0000000..1fb7b91
+--- /dev/null
++++ b/src/disputeApi.ts
+@@ -0,0 +1,54 @@
++// Client goi retail-bff-api: /cards/{cardId}/disputes
++
++export type DisputeStatus = "TIEP_NHAN" | "DANG_XU_LY" | "CHAP_THUAN" | "TU_CHOI";
++
++export interface DisputeItem {
++  caseId: string;
++  transactionId: string;
++  submittedAt: string;
++  status: DisputeStatus;
++}
++
++export interface CreatedDispute {
++  caseId: string;
++  cardId: string;
++  transactionId: string;
++  reasonCode: string;
++  status: "TIEP_NHAN";
++  nghiGianLan: boolean;
++  createdAt: string;
++}
++
++// Loi nghiep vu BFF chuyen nguyen tu card-case; CH-403 do BFF tra
++export class DisputeError extends Error {
++  constructor(
++    public code: string,
++    public httpStatus: number,
++    public existingCaseId?: string,
++  ) {
++    super(code);
++  }
++}
++
++export interface HttpClient {
++  request(method: "GET" | "POST", path: string, body?: unknown): Promise<{ status: number; body: any }>;
++}
++
++export class DisputeApi {
++  constructor(private http: HttpClient) {}
++
++  async submit(cardId: string, transactionId: string, reasonCode: string): Promise<CreatedDispute> {
++    const res = await this.http.request("POST", `/cards/${encodeURIComponent(cardId)}/disputes`, {
++      transactionId,
++      reasonCode,
++    });
++    if (res.status === 201) return res.body;
++    throw new DisputeError(res.body?.code ?? "UNKNOWN", res.status, res.body?.existingCaseId);
++  }
++
++  async list(cardId: string): Promise<DisputeItem[]> {
++    const res = await this.http.request("GET", `/cards/${encodeURIComponent(cardId)}/disputes`);
++    if (res.status === 200) return res.body.items;
++    throw new DisputeError(res.body?.code ?? "UNKNOWN", res.status);
++  }
++}
+diff --git a/src/disputeScreens.ts b/src/disputeScreens.ts
+new file mode 100644
+index 0000000..44081b7
+--- /dev/null
++++ b/src/disputeScreens.ts
+@@ -0,0 +1,99 @@
++import { DisputeApi, DisputeError, DisputeItem, DisputeStatus } from "./disputeApi";
++
++export const STATUS_LABEL: Record<DisputeStatus, string> = {
++  TIEP_NHAN: "Tiếp nhận",
++  DANG_XU_LY: "Đang xử lý",
++  CHAP_THUAN: "Chấp thuận",
++  TU_CHOI: "Từ chối",
++};
++
++export function errorMessage(e: unknown): string {
++  if (!(e instanceof DisputeError)) return "Có lỗi xảy ra, vui lòng thử lại.";
++  switch (e.code) {
++    case "CASE-425":
++      return "Giao dịch chưa hạch toán nên chưa thể tra soát. Vui lòng thử lại sau khi giao dịch được hạch toán.";
++    case "CASE-410":
++      return "Giao dịch đã quá 60 ngày kể từ ngày lập sao kê, không thể tra soát.";
++    case "CASE-409":
++      return `Giao dịch đã có hồ sơ tra soát đang mở (mã ${e.existingCaseId ?? "không xác định"}).`;
++    case "CH-403":
++      return "Thẻ không thuộc tài khoản của bạn.";
++    default:
++      return "Có lỗi xảy ra, vui lòng thử lại.";
++  }
++}
++
++// Man hinh gui yeu cau tra soat: khach chon giao dich va ly do
++export interface SubmitScreenState {
++  transactionId?: string;
++  reasonCode?: string;
++  loading: boolean;
++  successCaseId?: string;
++  error?: string;
++  existingCaseId?: string;
++}
++
++export class SubmitDisputeScreen {
++  state: SubmitScreenState = { loading: false };
++
++  constructor(private api: DisputeApi, private cardId: string) {}
++
++  select(transactionId: string, reasonCode: string): void {
++    this.state = { loading: false, transactionId, reasonCode };
++  }
++
++  async submit(): Promise<void> {
++    const { transactionId, reasonCode } = this.state;
++    if (!transactionId || !reasonCode) {
++      this.state = { ...this.state, error: "Vui lòng chọn giao dịch và lý do." };
++      return;
++    }
++    this.state = { transactionId, reasonCode, loading: true };
++    try {
++      const r = await this.api.submit(this.cardId, transactionId, reasonCode);
++      this.state = { transactionId, reasonCode, loading: false, successCaseId: r.caseId };
++    } catch (e) {
++      this.state = {
++        transactionId,
++        reasonCode,
++        loading: false,
++        error: errorMessage(e),
++        existingCaseId: e instanceof DisputeError ? e.existingCaseId : undefined,
++      };
++    }
++  }
++}
++
++// Man hinh danh sach ho so: ma ho so, giao dich, ngay gui, trang thai
++export interface DisputeRow {
++  caseId: string;
++  transactionId: string;
++  submittedAt: string;
++  statusLabel: string;
++}
++
++export class DisputeListScreen {
++  rows: DisputeRow[] = [];
++  loading = false;
++  error?: string;
++
++  constructor(private api: DisputeApi, private cardId: string) {}
++
++  async load(): Promise<void> {
++    this.loading = true;
++    this.error = undefined;
++    try {
++      const items: DisputeItem[] = await this.api.list(this.cardId);
++      this.rows = items.map((i) => ({
++        caseId: i.caseId,
++        transactionId: i.transactionId,
++        submittedAt: i.submittedAt,
++        statusLabel: STATUS_LABEL[i.status] ?? i.status,
++      }));
++    } catch (e) {
++      this.error = errorMessage(e);
++    } finally {
++      this.loading = false;
++    }
++  }
++}

@@ -1,0 +1,16 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: customer-management
+spec:
+  owner: party-team
+  domain: reference-data
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: party-reference
+spec:
+  owner: party-team
+  domain: reference-data

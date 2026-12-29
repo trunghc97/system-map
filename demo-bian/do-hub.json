@@ -1,0 +1,46 @@
+{
+ "ram_moi_khoi_dong_mb": 21.1,
+ "ram_claude_code_mb": 258,
+ "ram_serve_may_dev_mb": 20,
+ "ram_truoc_mb": 30.8,
+ "tool": {
+  "resolve_repo": {
+   "trung_vi_ms": 0.49,
+   "p95_ms": 0.82,
+   "kb": 2.9
+  },
+  "get_repo": {
+   "trung_vi_ms": 0.35,
+   "p95_ms": 0.62,
+   "kb": 1.3
+  },
+  "get_dependencies": {
+   "trung_vi_ms": 0.45,
+   "p95_ms": 0.77,
+   "kb": 3.1
+  },
+  "search_knowledge": {
+   "trung_vi_ms": 0.44,
+   "p95_ms": 0.76,
+   "kb": 4.5
+  },
+  "get_system_overview": {
+   "trung_vi_ms": 0.64,
+   "p95_ms": 0.96,
+   "kb": 8.3
+  }
+ },
+ "dong_thoi_10": {
+  "loi_goi_moi_giay": 3417,
+  "trung_vi_ms": 2.7,
+  "p95_ms": 4.8
+ },
+ "ram_khi_10_mb": 30.9,
+ "dong_thoi_50": {
+  "loi_goi_moi_giay": 3776,
+  "trung_vi_ms": 11.2,
+  "p95_ms": 23.4
+ },
+ "ram_khi_50_mb": 31.0,
+ "ram_sau_20s_mb": 31.0
+}

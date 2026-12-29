@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: mobile-bff
+  description: Lớp API cho ứng dụng mobile, gom dữ liệu từ các service
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/mobile-bff.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "mobile, ứng dụng di động, màn hình mobile"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: channels-team
+  system: mobile
+  providesApis: [mobile-openapi]
+  consumesApis: [identity/auth-openapi, identity/user-openapi]

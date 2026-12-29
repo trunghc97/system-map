@@ -1,0 +1,5 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0008,product-directory,https://git.example.local/product/product-directory.git,develop,service,mvn -q verify,"sản phẩm, biểu phí, phí dịch vụ","Danh mục sản phẩm, biểu phí và điều kiện áp dụng",product-directory-api,-
+APP-0008,interest-rate,https://git.example.local/product/interest-rate.git,develop,service,mvn -q verify,"lãi suất, biểu lãi suất, kỳ hạn",Biểu lãi suất huy động và cho vay theo kỳ hạn,interest-rate-api,product-directory-api
+APP-0008,discount-pricing,https://git.example.local/product/discount-pricing.git,develop,service,mvn -q verify,"giảm phí, ưu đãi giá, miễn phí",Chính sách giảm phí và ưu đãi giá theo nhóm khách hàng,discount-pricing-api,product-directory-api
+APP-0009,market-data,https://git.example.local/product/market-data.git,develop,service,mvn -q verify,"tỷ giá, ngoại tệ, dữ liệu thị trường",,market-data-api,-

@@ -1,0 +1,16 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: cross-channel
+spec:
+  owner: channels-team
+  domain: sales-and-service
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: digital-channel
+spec:
+  owner: channels-team
+  domain: sales-and-service

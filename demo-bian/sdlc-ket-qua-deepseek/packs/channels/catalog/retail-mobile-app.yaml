@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: retail-mobile-app
+  description: "Ứng dụng mobile banking cho khách hàng cá nhân (BIAN: eBranch Operations)"
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/retail-mobile-app.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "ứng dụng mobile, màn hình mobile, app cá nhân"
+    system-map.local/build: "npm ci && npm test"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: website
+  lifecycle: production
+  owner: channels-team
+  system: digital-channel
+  providesApis: []
+  consumesApis: ["retail-bff-api"]

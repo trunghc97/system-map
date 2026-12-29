@@ -1,0 +1,1678 @@
+{
+ "applications": [
+  {
+   "id": "APP-0001",
+   "name": "Party Directory",
+   "description": "Hồ sơ gốc của khách hàng cá nhân và doanh nghiệp",
+   "business_area": "Customers",
+   "business_domain": "Party Reference",
+   "service_domain": "Party Reference Data Directory",
+   "owner": "Đội Khách hàng và đối tác",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0002",
+   "name": "Party Lifecycle",
+   "description": "Định danh khách hàng mới và rà soát hồ sơ định kỳ",
+   "business_area": "Customers",
+   "business_domain": "Sales",
+   "service_domain": "Party Lifecycle Management",
+   "owner": "Đội Khách hàng và đối tác",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0003",
+   "name": "Customer Agreement",
+   "description": "Quản lý hợp đồng khung giữa ngân hàng và khách hàng",
+   "business_area": "Customers",
+   "business_domain": "Relationship Management",
+   "service_domain": "Customer Agreement",
+   "owner": "Đội Khách hàng và đối tác",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0004",
+   "name": "Legal Entity Directory",
+   "description": "Pháp nhân, cơ cấu sở hữu và người đại diện của doanh nghiệp",
+   "business_area": "Customers",
+   "business_domain": "Party Reference",
+   "service_domain": "Legal Entity Directory",
+   "owner": "Đội Khách hàng và đối tác",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0005",
+   "name": "Customer Relationship",
+   "description": "Phân công cán bộ quản lý và kế hoạch chăm sóc khách hàng",
+   "business_area": "Customers",
+   "business_domain": "Relationship Management",
+   "service_domain": "Customer Relationship Management",
+   "owner": "Đội Khách hàng và đối tác",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0006",
+   "name": "Customer Event History",
+   "description": "Dòng thời gian các sự kiện đáng chú ý của khách hàng",
+   "business_area": "Customers",
+   "business_domain": "Relationship Management",
+   "service_domain": "Customer Event History",
+   "owner": "Đội Khách hàng và đối tác",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0007",
+   "name": "Customer Eligibility",
+   "description": "Kiểm tra khách hàng có đủ điều kiện dùng sản phẩm",
+   "business_area": "Customers",
+   "business_domain": "Relationship Management",
+   "service_domain": "Customer Product and Service Eligibility",
+   "owner": "Đội Khách hàng và đối tác",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0008",
+   "name": "Danh mục sản phẩm",
+   "description": "Sản phẩm, biểu phí, lãi suất và ưu đãi giá",
+   "business_area": "Business Development",
+   "business_domain": "Product Management",
+   "service_domain": "Product Directory",
+   "owner": "Đội Sản phẩm và dữ liệu thị trường",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0009",
+   "name": "Market Data",
+   "description": "Thu thập tỷ giá và dữ liệu thị trường từ nhà cung cấp",
+   "business_area": "Channels",
+   "business_domain": "Information Providers",
+   "service_domain": "Market Information Management",
+   "owner": "Đội Sản phẩm và dữ liệu thị trường",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0010",
+   "name": "Mobile Banking cá nhân",
+   "description": "Ứng dụng mobile và lớp API cho khách hàng cá nhân",
+   "business_area": "Channels",
+   "business_domain": "Channel Specific",
+   "service_domain": "E-Branch Operations",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0011",
+   "name": "Corporate Portal",
+   "description": "Cổng ngân hàng điện tử cho khách hàng doanh nghiệp",
+   "business_area": "Channels",
+   "business_domain": "Channel Specific",
+   "service_domain": "E-Branch Operations",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0012",
+   "name": "Party Authentication",
+   "description": "Đăng nhập, OTP và quản lý phiên cho mọi kênh",
+   "business_area": "Channels",
+   "business_domain": "Cross Channel",
+   "service_domain": "Party Authentication",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0013",
+   "name": "Notification Hub",
+   "description": "Gửi SMS, email và thông báo đẩy cho khách hàng",
+   "business_area": "Channels",
+   "business_domain": "Distribution",
+   "service_domain": "Correspondence",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0014",
+   "name": "Access Entitlement",
+   "description": "Quyền dùng kênh, tài khoản và tính năng của từng người dùng",
+   "business_area": "Channels",
+   "business_domain": "Cross Channel",
+   "service_domain": "Customer Access Entitlement",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0015",
+   "name": "Transaction Authorization",
+   "description": "Xác nhận lại giao dịch nhạy cảm bằng yếu tố thứ hai",
+   "business_area": "Channels",
+   "business_domain": "Cross Channel",
+   "service_domain": "Transaction Authorization",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0016",
+   "name": "Contact Center",
+   "description": "Tổng đài, trò chuyện trực tuyến và phân luồng cuộc gọi",
+   "business_area": "Channels",
+   "business_domain": "Servicing",
+   "service_domain": "Contact Center Operations",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0017",
+   "name": "Branch Teller",
+   "description": "Giao dịch tại quầy của chi nhánh",
+   "business_area": "Channels",
+   "business_domain": "Channel Specific",
+   "service_domain": "Branch Location Operations",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0018",
+   "name": "Atm Network",
+   "description": "Vận hành mạng lưới ATM và rút tiền",
+   "business_area": "Channels",
+   "business_domain": "Channel Specific",
+   "service_domain": "ATM Network Operations",
+   "owner": "Đội Kênh số",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0019",
+   "name": "Customer Offer",
+   "description": "Điều phối quy trình chào bán và mở sản phẩm mới",
+   "business_area": "Customers",
+   "business_domain": "Sales",
+   "service_domain": "Customer Offer",
+   "owner": "Đội Bán hàng và chăm sóc",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0020",
+   "name": "Campaign Execution",
+   "description": "Chạy chiến dịch tiếp thị theo tập khách hàng",
+   "business_area": "Customers",
+   "business_domain": "Sales",
+   "service_domain": "Customer Campaign Execution",
+   "owner": "Đội Bán hàng và chăm sóc",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0021",
+   "name": "Servicing Case",
+   "description": "Tiếp nhận và xử lý khiếu nại, tra soát",
+   "business_area": "Customers",
+   "business_domain": "Customer Care",
+   "service_domain": "Customer Case Management",
+   "owner": "Đội Bán hàng và chăm sóc",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0022",
+   "name": "Lead Opportunity",
+   "description": "Theo dõi khách hàng tiềm năng và cơ hội bán",
+   "business_area": "Customers",
+   "business_domain": "Sales",
+   "service_domain": "Lead/Opportunity Management",
+   "owner": "Đội Bán hàng và chăm sóc",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0023",
+   "name": "Servicing Order",
+   "description": "Yêu cầu thay đổi thông tin hoặc dịch vụ của khách hàng",
+   "business_area": "Customers",
+   "business_domain": "Customer Care",
+   "service_domain": "Servicing Order",
+   "owner": "Đội Bán hàng và chăm sóc",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0024",
+   "name": "Current Account",
+   "description": "Tài khoản thanh toán: mở, đóng, phong tỏa và số dư",
+   "business_area": "Products",
+   "business_domain": "Consumer Banking",
+   "service_domain": "Current Account",
+   "owner": "Đội Tài khoản và tiền gửi",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0025",
+   "name": "Savings Account",
+   "description": "Tiết kiệm không kỳ hạn và tích lũy mục tiêu",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Savings Account",
+   "owner": "Đội Tài khoản và tiền gửi",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0026",
+   "name": "Term Deposit",
+   "description": "Tiền gửi có kỳ hạn, tái tục và tất toán trước hạn",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Deposit Account",
+   "owner": "Đội Tài khoản và tiền gửi",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0027",
+   "name": "Position Keeping",
+   "description": "Sổ giao dịch chi tiết và tính số dư theo thời gian thực",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Position Keeping",
+   "owner": "Đội Tài khoản và tiền gửi",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0028",
+   "name": "Standing Order",
+   "description": "Lệnh chuyển tiền định kỳ theo lịch khách đặt",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Standing Order",
+   "owner": "Đội Tài khoản và tiền gửi",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0029",
+   "name": "Corporate Current Account",
+   "description": "Tài khoản thanh toán của doanh nghiệp và thấu chi",
+   "business_area": "Products",
+   "business_domain": "Corporate Banking",
+   "service_domain": "Corporate Current Account",
+   "owner": "Đội Tài khoản và tiền gửi",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0030",
+   "name": "Virtual Account",
+   "description": "Tài khoản ảo để thu hộ và nhận diện người nộp",
+   "business_area": "Products",
+   "business_domain": "Corporate Banking",
+   "service_domain": "Virtual Account",
+   "owner": "Đội Tài khoản và tiền gửi",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0031",
+   "name": "Customer Position",
+   "description": "Tổng hợp tài sản và dư nợ của một khách hàng",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Customer Position",
+   "owner": "Đội Tài khoản và tiền gửi",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0032",
+   "name": "Consumer Loan",
+   "description": "Vay tiêu dùng: giải ngân, lịch trả nợ và thu nợ",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Consumer Loan",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0033",
+   "name": "Mortgage Loan",
+   "description": "Vay mua nhà có tài sản bảo đảm",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Mortgage Loan",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0034",
+   "name": "Corporate Loan",
+   "description": "Hạn mức và khế ước vay của khách hàng doanh nghiệp",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Corporate Loan",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0035",
+   "name": "Collateral Management",
+   "description": "Quản lý, định giá và giải chấp tài sản bảo đảm",
+   "business_area": "Operations",
+   "business_domain": "Custody, Collateral & Documents",
+   "service_domain": "Collateral Asset Administration",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0036",
+   "name": "Loan Underwriting",
+   "description": "Thẩm định và quyết định phê duyệt hồ sơ vay",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Underwriting",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0037",
+   "name": "Loan Disbursement",
+   "description": "Kiểm tra điều kiện và giải ngân theo khế ước",
+   "business_area": "Operations",
+   "business_domain": "Operational Services",
+   "service_domain": "Disbursement",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0038",
+   "name": "Delinquent Account",
+   "description": "Theo dõi khoản vay quá hạn và nhắc nợ",
+   "business_area": "Operations",
+   "business_domain": "Operational Services",
+   "service_domain": "Delinquent Account Handling",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0039",
+   "name": "Account Recovery",
+   "description": "Thu hồi và xử lý nợ xấu",
+   "business_area": "Operations",
+   "business_domain": "Custody, Collateral & Documents",
+   "service_domain": "Account Recovery",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0040",
+   "name": "Syndicated Loan",
+   "description": "Cho vay hợp vốn cùng các ngân hàng khác",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Syndicated Loan",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0041",
+   "name": "Leasing",
+   "description": "Cho thuê tài chính máy móc và phương tiện",
+   "business_area": "Products",
+   "business_domain": "Loans & Deposits",
+   "service_domain": "Leasing",
+   "owner": "Đội Cho vay",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0042",
+   "name": "Quản lý thẻ tín dụng",
+   "description": "Phát hành thẻ, hạn mức và sao kê thẻ tín dụng",
+   "business_area": "Products",
+   "business_domain": "Cards",
+   "service_domain": "Credit Card",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0043",
+   "name": "Card Authorization",
+   "description": "Cấp phép giao dịch thẻ theo thời gian thực",
+   "business_area": "Products",
+   "business_domain": "Cards",
+   "service_domain": "Card Authorization",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0044",
+   "name": "Card Clearing",
+   "description": "Đối soát và bù trừ với tổ chức thẻ",
+   "business_area": "Operations",
+   "business_domain": "Clearing & Settlement",
+   "service_domain": "Card Clearing",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0045",
+   "name": "Card Case",
+   "description": "Hồ sơ tra soát giao dịch thẻ và đòi bồi hoàn với tổ chức thẻ",
+   "business_area": "Customers",
+   "business_domain": "Customer Care",
+   "service_domain": "Card Case",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0046",
+   "name": "Card Collections",
+   "description": "Thu hồi dư nợ thẻ quá hạn",
+   "business_area": "Operations",
+   "business_domain": "Operational Services",
+   "service_domain": "Card Collections",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0047",
+   "name": "Card Device",
+   "description": "In, giao và kích hoạt thẻ vật lý, quản lý PIN",
+   "business_area": "Operations",
+   "business_domain": "Operational Services",
+   "service_domain": "Issued Device Administration",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0048",
+   "name": "Card Switch",
+   "description": "Chuyển mạch giao dịch thẻ với tổ chức thẻ",
+   "business_area": "Operations",
+   "business_domain": "Operational Services",
+   "service_domain": "Card Transaction Switch",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0049",
+   "name": "Card Ecommerce Gateway",
+   "description": "Xác thực thanh toán thẻ trực tuyến 3-D Secure",
+   "business_area": "Operations",
+   "business_domain": "Clearing & Settlement",
+   "service_domain": "Card eCommerce Gateway",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0050",
+   "name": "Merchant Acquiring",
+   "description": "Chấp nhận thẻ và quyết toán cho đơn vị bán hàng",
+   "business_area": "Products",
+   "business_domain": "Cards",
+   "service_domain": "Merchant Acquiring Facility",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0051",
+   "name": "Reward Points",
+   "description": "Tích điểm và số dư điểm thưởng của chủ thẻ",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Reward Points Account",
+   "owner": "Đội Thẻ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0052",
+   "name": "Payment Order",
+   "description": "Tiếp nhận, kiểm tra và định tuyến lệnh chuyển tiền",
+   "business_area": "Operations",
+   "business_domain": "Clearing & Settlement",
+   "service_domain": "Payment Order",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0053",
+   "name": "Payment Execution",
+   "description": "Hạch toán và gửi lệnh ra kênh thanh toán",
+   "business_area": "Operations",
+   "business_domain": "Clearing & Settlement",
+   "service_domain": "Payment Execution",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0054",
+   "name": "Ach Operations",
+   "description": "Kết nối chuyển mạch chuyển tiền nhanh trong nước",
+   "business_area": "Operations",
+   "business_domain": "Clearing & Settlement",
+   "service_domain": "ACH Fulfillment",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0055",
+   "name": "Swift Gateway",
+   "description": "Gửi nhận điện quốc tế qua ngân hàng đại lý",
+   "business_area": "Operations",
+   "business_domain": "Clearing & Settlement",
+   "service_domain": "Correspondent Bank",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0056",
+   "name": "Limit Service",
+   "description": "Hạn mức chuyển tiền theo ngày và theo kênh",
+   "business_area": "Operations",
+   "business_domain": "Clearing & Settlement",
+   "service_domain": "Payment Order",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0057",
+   "name": "Payment Initiation",
+   "description": "Nhận yêu cầu thanh toán từ bên thứ ba qua Open API",
+   "business_area": "Products",
+   "business_domain": "Consumer Banking",
+   "service_domain": "Payment Initiation",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0058",
+   "name": "Direct Debit Mandate",
+   "description": "Ủy quyền trích nợ tự động của khách hàng",
+   "business_area": "Products",
+   "business_domain": "Corporate Banking",
+   "service_domain": "Direct Debit Mandate",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0059",
+   "name": "Direct Debit",
+   "description": "Thu hóa đơn và trích nợ tự động theo ủy quyền",
+   "business_area": "Products",
+   "business_domain": "Corporate Banking",
+   "service_domain": "Direct Debit",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0060",
+   "name": "Remittance",
+   "description": "Kiều hối: nhận và chi trả tiền từ nước ngoài",
+   "business_area": "Products",
+   "business_domain": "Consumer Banking",
+   "service_domain": "Remittances",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0061",
+   "name": "Cheque Processing",
+   "description": "Nhờ thu và thanh toán séc",
+   "business_area": "Operations",
+   "business_domain": "Clearing & Settlement",
+   "service_domain": "Cheque Processing",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0062",
+   "name": "Cash Management",
+   "description": "Quản lý dòng tiền, chi lương và gom vốn cho doanh nghiệp",
+   "business_area": "Products",
+   "business_domain": "Corporate Banking",
+   "service_domain": "Cash Management & Account Services",
+   "owner": "Đội Thanh toán",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0063",
+   "name": "Letter Of Credit",
+   "description": "Phát hành, thông báo và thanh toán thư tín dụng",
+   "business_area": "Products",
+   "business_domain": "Trade Banking",
+   "service_domain": "Letter of Credit",
+   "owner": "Đội Tài trợ thương mại và nguồn vốn",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0064",
+   "name": "Bank Guarantee",
+   "description": "Phát hành và quản lý vòng đời bảo lãnh ngân hàng",
+   "business_area": "Products",
+   "business_domain": "Trade Banking",
+   "service_domain": "Bank Guarantee",
+   "owner": "Đội Tài trợ thương mại và nguồn vốn",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0065",
+   "name": "Fx Trading",
+   "description": "Mua bán ngoại tệ với khách hàng và cân trạng thái",
+   "business_area": "Products",
+   "business_domain": "Consumer Banking",
+   "service_domain": "Currency Exchange",
+   "owner": "Đội Tài trợ thương mại và nguồn vốn",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0066",
+   "name": "Factoring",
+   "description": "Bao thanh toán khoản phải thu",
+   "business_area": "Products",
+   "business_domain": "Corporate Banking",
+   "service_domain": "Factoring",
+   "owner": "Đội Tài trợ thương mại và nguồn vốn",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0067",
+   "name": "Corporate Treasury",
+   "description": "Quản lý thanh khoản và nguồn vốn của ngân hàng",
+   "business_area": "Finance & Risk Management",
+   "business_domain": "Group Treasury",
+   "service_domain": "Corporate Treasury",
+   "owner": "Đội Tài trợ thương mại và nguồn vốn",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0068",
+   "name": "Fraud Evaluation",
+   "description": "Chấm điểm gian lận giao dịch theo thời gian thực",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Fraud Evaluation",
+   "owner": "Đội Rủi ro và tuân thủ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0069",
+   "name": "Aml Screening",
+   "description": "Sàng lọc danh sách cấm vận và phòng chống rửa tiền",
+   "business_area": "Finance & Risk Management",
+   "business_domain": "Compliance",
+   "service_domain": "Regulatory Compliance",
+   "owner": "Đội Rủi ro và tuân thủ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0070",
+   "name": "Credit Rating",
+   "description": "Xếp hạng tín dụng nội bộ và tra cứu CIC",
+   "business_area": "Customers",
+   "business_domain": "Relationship Management",
+   "service_domain": "Customer Credit Rating",
+   "owner": "Đội Rủi ro và tuân thủ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0071",
+   "name": "Fraud Diagnosis",
+   "description": "Phân tích dấu hiệu gian lận sau giao dịch",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Fraud Diagnosis",
+   "owner": "Đội Rủi ro và tuân thủ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0072",
+   "name": "Fraud Resolution",
+   "description": "Xử lý vụ gian lận đã xác nhận và khắc phục",
+   "business_area": "Finance & Risk Management",
+   "business_domain": "Credit Risk",
+   "service_domain": "Fraud Resolution",
+   "owner": "Đội Rủi ro và tuân thủ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0073",
+   "name": "Exposure Limit",
+   "description": "Giới hạn rủi ro theo khách hàng, ngành và quốc gia",
+   "business_area": "Finance & Risk Management",
+   "business_domain": "Market Risk",
+   "service_domain": "Limit & Exposure Management",
+   "owner": "Đội Rủi ro và tuân thủ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0074",
+   "name": "Financial Accounting",
+   "description": "Sổ cái tổng hợp và hạch toán cuối ngày",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Financial Accounting",
+   "owner": "Đội Kế toán và báo cáo",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0075",
+   "name": "Regulatory Reporting",
+   "description": "Lập báo cáo thống kê gửi cơ quan quản lý",
+   "business_area": "Finance & Risk Management",
+   "business_domain": "Compliance",
+   "service_domain": "Regulatory Reporting",
+   "owner": "Đội Kế toán và báo cáo",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0076",
+   "name": "Account Reconciliation",
+   "description": "Đối chiếu sổ cái với kênh thanh toán và tài khoản nostro",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Account Reconciliation",
+   "owner": "Đội Kế toán và báo cáo",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0077",
+   "name": "Customer Tax",
+   "description": "Khấu trừ và kê khai thuế trên thu nhập của khách hàng",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Customer Tax Handling",
+   "owner": "Đội Kế toán và báo cáo",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0078",
+   "name": "Consumer Investments",
+   "description": "Mua bán chứng chỉ quỹ và trái phiếu cho khách cá nhân",
+   "business_area": "Customers",
+   "business_domain": "Investment Services",
+   "service_domain": "Consumer Investments",
+   "owner": "Đội Đầu tư",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0079",
+   "name": "Investment Portfolio",
+   "description": "Theo dõi và cân lại danh mục đầu tư",
+   "business_area": "Customers",
+   "business_domain": "Investment Services",
+   "service_domain": "Investment Portfolio Management",
+   "owner": "Đội Đầu tư",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0080",
+   "name": "Market Order",
+   "description": "Tiếp nhận và chuyển lệnh mua bán chứng khoán",
+   "business_area": "Products",
+   "business_domain": "Market Trading",
+   "service_domain": "Market Order",
+   "owner": "Đội Đầu tư",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0081",
+   "name": "Suitability Check",
+   "description": "Đánh giá khẩu vị rủi ro trước khi bán sản phẩm đầu tư",
+   "business_area": "Products",
+   "business_domain": "Market Trading",
+   "service_domain": "Suitability Checking",
+   "owner": "Đội Đầu tư",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0082",
+   "name": "Securities Position",
+   "description": "Số dư và biến động chứng khoán của khách hàng",
+   "business_area": "Operations",
+   "business_domain": "Accounting Services",
+   "service_domain": "Securities Position Keeping",
+   "owner": "Đội Đầu tư",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0083",
+   "name": "Document Services",
+   "description": "Số hóa, phân loại và kiểm tra chứng từ",
+   "business_area": "Operations",
+   "business_domain": "Custody, Collateral & Documents",
+   "service_domain": "Document Services",
+   "owner": "Đội Vận hành và chứng từ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0084",
+   "name": "Archive Services",
+   "description": "Lưu trữ hồ sơ theo thời hạn quy định",
+   "business_area": "Operations",
+   "business_domain": "Custody, Collateral & Documents",
+   "service_domain": "Archive Services",
+   "owner": "Đội Vận hành và chứng từ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0085",
+   "name": "Central Cash",
+   "description": "Điều chuyển tiền mặt giữa kho quỹ và chi nhánh",
+   "business_area": "Channels",
+   "business_domain": "Distribution",
+   "service_domain": "Branch Currency Distribution",
+   "owner": "Đội Vận hành và chứng từ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0086",
+   "name": "Internal Account",
+   "description": "Tài khoản nội bộ và tài khoản trung gian của ngân hàng",
+   "business_area": "Operations",
+   "business_domain": "Operational Services",
+   "service_domain": "Internal Bank Account",
+   "owner": "Đội Vận hành và chứng từ",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0087",
+   "name": "Core Banking (mua ngoài)",
+   "description": "Phần mềm lõi của nhà cung cấp, ngân hàng không giữ mã nguồn",
+   "business_area": "Operations",
+   "business_domain": "Operational Services",
+   "service_domain": "",
+   "owner": "Khối CNTT",
+   "status": "ACTIVE",
+   "updated_at": "2026-12-20"
+  },
+  {
+   "id": "APP-0088",
+   "name": "Cổng thẻ thế hệ cũ",
+   "description": "Đã thay bằng ứng dụng khác, chờ gỡ bỏ",
+   "business_area": "Operations",
+   "business_domain": "Operational Services",
+   "service_domain": "",
+   "owner": "Khối CNTT",
+   "status": "RETIRED",
+   "updated_at": "2026-12-20"
+  }
+ ],
+ "integrations": [
+  {
+   "source": "APP-0002",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0002",
+   "target": "APP-0069"
+  },
+  {
+   "source": "APP-0003",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0004",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0005",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0005",
+   "target": "APP-0006"
+  },
+  {
+   "source": "APP-0007",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0007",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0007",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0010",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0010",
+   "target": "APP-0012"
+  },
+  {
+   "source": "APP-0010",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0010",
+   "target": "APP-0025"
+  },
+  {
+   "source": "APP-0010",
+   "target": "APP-0028"
+  },
+  {
+   "source": "APP-0010",
+   "target": "APP-0042"
+  },
+  {
+   "source": "APP-0010",
+   "target": "APP-0052"
+  },
+  {
+   "source": "APP-0011",
+   "target": "APP-0012"
+  },
+  {
+   "source": "APP-0011",
+   "target": "APP-0014"
+  },
+  {
+   "source": "APP-0011",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0011",
+   "target": "APP-0029"
+  },
+  {
+   "source": "APP-0011",
+   "target": "APP-0034"
+  },
+  {
+   "source": "APP-0011",
+   "target": "APP-0052"
+  },
+  {
+   "source": "APP-0011",
+   "target": "APP-0062"
+  },
+  {
+   "source": "APP-0011",
+   "target": "APP-0063"
+  },
+  {
+   "source": "APP-0012",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0013",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0014",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0015",
+   "target": "APP-0012"
+  },
+  {
+   "source": "APP-0016",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0016",
+   "target": "APP-0006"
+  },
+  {
+   "source": "APP-0016",
+   "target": "APP-0021"
+  },
+  {
+   "source": "APP-0017",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0017",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0017",
+   "target": "APP-0052"
+  },
+  {
+   "source": "APP-0017",
+   "target": "APP-0085"
+  },
+  {
+   "source": "APP-0018",
+   "target": "APP-0043"
+  },
+  {
+   "source": "APP-0019",
+   "target": "APP-0002"
+  },
+  {
+   "source": "APP-0019",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0019",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0020",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0020",
+   "target": "APP-0013"
+  },
+  {
+   "source": "APP-0021",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0021",
+   "target": "APP-0053"
+  },
+  {
+   "source": "APP-0022",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0022",
+   "target": "APP-0005"
+  },
+  {
+   "source": "APP-0023",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0023",
+   "target": "APP-0003"
+  },
+  {
+   "source": "APP-0024",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0024",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0024",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0025",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0025",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0026",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0026",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0026",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0028",
+   "target": "APP-0013"
+  },
+  {
+   "source": "APP-0028",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0028",
+   "target": "APP-0052"
+  },
+  {
+   "source": "APP-0029",
+   "target": "APP-0004"
+  },
+  {
+   "source": "APP-0029",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0029",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0030",
+   "target": "APP-0029"
+  },
+  {
+   "source": "APP-0031",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0031",
+   "target": "APP-0025"
+  },
+  {
+   "source": "APP-0031",
+   "target": "APP-0026"
+  },
+  {
+   "source": "APP-0031",
+   "target": "APP-0032"
+  },
+  {
+   "source": "APP-0031",
+   "target": "APP-0042"
+  },
+  {
+   "source": "APP-0032",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0032",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0032",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0033",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0033",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0033",
+   "target": "APP-0035"
+  },
+  {
+   "source": "APP-0033",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0034",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0034",
+   "target": "APP-0035"
+  },
+  {
+   "source": "APP-0034",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0035",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0036",
+   "target": "APP-0035"
+  },
+  {
+   "source": "APP-0036",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0036",
+   "target": "APP-0083"
+  },
+  {
+   "source": "APP-0037",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0037",
+   "target": "APP-0052"
+  },
+  {
+   "source": "APP-0038",
+   "target": "APP-0013"
+  },
+  {
+   "source": "APP-0038",
+   "target": "APP-0032"
+  },
+  {
+   "source": "APP-0038",
+   "target": "APP-0033"
+  },
+  {
+   "source": "APP-0039",
+   "target": "APP-0035"
+  },
+  {
+   "source": "APP-0039",
+   "target": "APP-0038"
+  },
+  {
+   "source": "APP-0040",
+   "target": "APP-0034"
+  },
+  {
+   "source": "APP-0040",
+   "target": "APP-0055"
+  },
+  {
+   "source": "APP-0041",
+   "target": "APP-0034"
+  },
+  {
+   "source": "APP-0041",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0042",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0042",
+   "target": "APP-0008"
+  },
+  {
+   "source": "APP-0042",
+   "target": "APP-0013"
+  },
+  {
+   "source": "APP-0042",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0043",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0043",
+   "target": "APP-0042"
+  },
+  {
+   "source": "APP-0043",
+   "target": "APP-0068"
+  },
+  {
+   "source": "APP-0044",
+   "target": "APP-0042"
+  },
+  {
+   "source": "APP-0044",
+   "target": "APP-0074"
+  },
+  {
+   "source": "APP-0045",
+   "target": "APP-0013"
+  },
+  {
+   "source": "APP-0045",
+   "target": "APP-0042"
+  },
+  {
+   "source": "APP-0045",
+   "target": "APP-0044"
+  },
+  {
+   "source": "APP-0046",
+   "target": "APP-0042"
+  },
+  {
+   "source": "APP-0047",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0047",
+   "target": "APP-0042"
+  },
+  {
+   "source": "APP-0048",
+   "target": "APP-0043"
+  },
+  {
+   "source": "APP-0049",
+   "target": "APP-0012"
+  },
+  {
+   "source": "APP-0049",
+   "target": "APP-0043"
+  },
+  {
+   "source": "APP-0050",
+   "target": "APP-0004"
+  },
+  {
+   "source": "APP-0050",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0050",
+   "target": "APP-0048"
+  },
+  {
+   "source": "APP-0051",
+   "target": "APP-0042"
+  },
+  {
+   "source": "APP-0051",
+   "target": "APP-0044"
+  },
+  {
+   "source": "APP-0052",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0052",
+   "target": "APP-0053"
+  },
+  {
+   "source": "APP-0052",
+   "target": "APP-0056"
+  },
+  {
+   "source": "APP-0052",
+   "target": "APP-0068"
+  },
+  {
+   "source": "APP-0053",
+   "target": "APP-0013"
+  },
+  {
+   "source": "APP-0053",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0053",
+   "target": "APP-0054"
+  },
+  {
+   "source": "APP-0053",
+   "target": "APP-0055"
+  },
+  {
+   "source": "APP-0055",
+   "target": "APP-0069"
+  },
+  {
+   "source": "APP-0057",
+   "target": "APP-0003"
+  },
+  {
+   "source": "APP-0057",
+   "target": "APP-0052"
+  },
+  {
+   "source": "APP-0058",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0058",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0059",
+   "target": "APP-0052"
+  },
+  {
+   "source": "APP-0059",
+   "target": "APP-0058"
+  },
+  {
+   "source": "APP-0060",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0060",
+   "target": "APP-0055"
+  },
+  {
+   "source": "APP-0060",
+   "target": "APP-0069"
+  },
+  {
+   "source": "APP-0061",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0061",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0062",
+   "target": "APP-0029"
+  },
+  {
+   "source": "APP-0062",
+   "target": "APP-0052"
+  },
+  {
+   "source": "APP-0063",
+   "target": "APP-0034"
+  },
+  {
+   "source": "APP-0063",
+   "target": "APP-0055"
+  },
+  {
+   "source": "APP-0063",
+   "target": "APP-0069"
+  },
+  {
+   "source": "APP-0064",
+   "target": "APP-0034"
+  },
+  {
+   "source": "APP-0065",
+   "target": "APP-0009"
+  },
+  {
+   "source": "APP-0065",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0066",
+   "target": "APP-0004"
+  },
+  {
+   "source": "APP-0066",
+   "target": "APP-0034"
+  },
+  {
+   "source": "APP-0067",
+   "target": "APP-0009"
+  },
+  {
+   "source": "APP-0067",
+   "target": "APP-0074"
+  },
+  {
+   "source": "APP-0068",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0069",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0070",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0071",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0071",
+   "target": "APP-0068"
+  },
+  {
+   "source": "APP-0072",
+   "target": "APP-0013"
+  },
+  {
+   "source": "APP-0072",
+   "target": "APP-0071"
+  },
+  {
+   "source": "APP-0073",
+   "target": "APP-0004"
+  },
+  {
+   "source": "APP-0073",
+   "target": "APP-0034"
+  },
+  {
+   "source": "APP-0074",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0075",
+   "target": "APP-0069"
+  },
+  {
+   "source": "APP-0075",
+   "target": "APP-0070"
+  },
+  {
+   "source": "APP-0075",
+   "target": "APP-0074"
+  },
+  {
+   "source": "APP-0076",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0076",
+   "target": "APP-0054"
+  },
+  {
+   "source": "APP-0076",
+   "target": "APP-0055"
+  },
+  {
+   "source": "APP-0077",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0077",
+   "target": "APP-0074"
+  },
+  {
+   "source": "APP-0078",
+   "target": "APP-0024"
+  },
+  {
+   "source": "APP-0078",
+   "target": "APP-0080"
+  },
+  {
+   "source": "APP-0078",
+   "target": "APP-0081"
+  },
+  {
+   "source": "APP-0079",
+   "target": "APP-0009"
+  },
+  {
+   "source": "APP-0079",
+   "target": "APP-0082"
+  },
+  {
+   "source": "APP-0080",
+   "target": "APP-0082"
+  },
+  {
+   "source": "APP-0081",
+   "target": "APP-0001"
+  },
+  {
+   "source": "APP-0083",
+   "target": "APP-0084"
+  },
+  {
+   "source": "APP-0085",
+   "target": "APP-0074"
+  },
+  {
+   "source": "APP-0086",
+   "target": "APP-0027"
+  },
+  {
+   "source": "APP-0086",
+   "target": "APP-0074"
+  }
+ ]
+}

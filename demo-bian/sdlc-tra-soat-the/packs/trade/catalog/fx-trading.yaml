@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: fx-trading
+  description: "Mua bán ngoại tệ với khách hàng và cân trạng thái (BIAN: Currency Exchange)"
+  annotations:
+    system-map.local/remote: https://git.example.local/trade/fx-trading.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "mua bán ngoại tệ, FX, trạng thái ngoại hối"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: trade-team
+  system: consumer-banking
+  providesApis: ["fx-trading-api"]
+  consumesApis: ["product/market-data-api", "deposits/position-keeping-api"]

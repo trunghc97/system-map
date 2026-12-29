@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: account-reconciliation
+  description: "Đối chiếu sổ cái với kênh thanh toán và tài khoản nostro (BIAN: Account Reconciliation)"
+  annotations:
+    system-map.local/remote: https://git.example.local/finance/account-reconciliation.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "đối soát, đối chiếu, nostro"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: finance-team
+  system: accounting-services
+  providesApis: ["account-reconciliation-api"]
+  consumesApis: ["deposits/position-keeping-api", "payments/ach-operations-api", "payments/swift-gateway-api"]

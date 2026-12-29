@@ -1,0 +1,36 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: accounting-services
+  description: "BIAN: Accounting Services"
+spec:
+  owner: deposits-team
+  domain: operations
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: consumer-banking
+  description: "BIAN: Consumer Banking"
+spec:
+  owner: deposits-team
+  domain: products
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: corporate-banking
+  description: "BIAN: Corporate Banking"
+spec:
+  owner: deposits-team
+  domain: products
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: loans-deposits
+  description: "BIAN: Loans & Deposits"
+spec:
+  owner: deposits-team
+  domain: products

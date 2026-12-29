@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: account-recovery
+  description: "Thu hồi và xử lý nợ xấu (BIAN: Account Recovery)"
+  annotations:
+    system-map.local/remote: https://git.example.local/lending/account-recovery.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "nợ xấu, thu hồi nợ, xử lý nợ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: lending-team
+  system: custody-collateral-documents
+  providesApis: ["account-recovery-api"]
+  consumesApis: ["delinquent-account-api", "collateral-management-api"]

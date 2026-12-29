@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: regulatory-reporting
+  description: "Lập báo cáo thống kê gửi cơ quan quản lý (BIAN: Regulatory Reporting)"
+  annotations:
+    system-map.local/remote: https://git.example.local/finance/regulatory-reporting.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "báo cáo NHNN, báo cáo thống kê"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: finance-team
+  system: compliance
+  providesApis: ["regulatory-reporting-api"]
+  consumesApis: ["financial-accounting-api", "risk/credit-rating-api", "risk/aml-screening-api"]

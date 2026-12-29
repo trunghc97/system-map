@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: loan-underwriting
+  description: "Thẩm định và quyết định phê duyệt hồ sơ vay (BIAN: Underwriting)"
+  annotations:
+    system-map.local/remote: https://git.example.local/lending/loan-underwriting.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "thẩm định, phê duyệt hồ sơ vay"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: lending-team
+  system: loans-deposits
+  providesApis: ["loan-underwriting-api"]
+  consumesApis: ["risk/credit-rating-api", "collateral-management-api", "operations/document-services-api"]

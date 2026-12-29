@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: direct-debit-mandate
+  description: "Ủy quyền trích nợ tự động của khách hàng (BIAN: Direct Debit Mandate)"
+  annotations:
+    system-map.local/remote: https://git.example.local/payments/direct-debit-mandate.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "ủy quyền trích nợ, đăng ký trích nợ tự động"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: corporate-banking
+  providesApis: ["direct-debit-mandate-api"]
+  consumesApis: ["party/party-directory-api", "deposits/current-account-api"]

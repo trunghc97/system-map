@@ -1,0 +1,36 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: group-treasury
+  description: "BIAN: Group Treasury"
+spec:
+  owner: trade-team
+  domain: finance-risk-management
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: consumer-banking
+  description: "BIAN: Consumer Banking"
+spec:
+  owner: trade-team
+  domain: products
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: corporate-banking
+  description: "BIAN: Corporate Banking"
+spec:
+  owner: trade-team
+  domain: products
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: trade-banking
+  description: "BIAN: Trade Banking"
+spec:
+  owner: trade-team
+  domain: products

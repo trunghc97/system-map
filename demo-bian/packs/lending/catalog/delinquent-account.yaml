@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: delinquent-account
+  description: "Theo dõi khoản vay quá hạn và nhắc nợ (BIAN: Delinquent Account Handling)"
+  annotations:
+    system-map.local/remote: https://git.example.local/lending/delinquent-account.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "quá hạn, nhắc nợ, nhóm nợ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: lending-team
+  system: operational-services
+  providesApis: ["delinquent-account-api"]
+  consumesApis: ["consumer-loan-api", "mortgage-loan-api", "channels/notification-hub-api"]

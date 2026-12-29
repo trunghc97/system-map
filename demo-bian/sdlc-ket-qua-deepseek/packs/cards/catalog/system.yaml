@@ -1,0 +1,8 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: cards
+spec:
+  owner: cards-team
+  domain: operations-and-execution

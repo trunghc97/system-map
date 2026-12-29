@@ -1,0 +1,6 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0078,consumer-investments,https://git.example.local/wealth/consumer-investments.git,develop,service,mvn -q verify,"đầu tư cá nhân, chứng chỉ quỹ, trái phiếu",,consumer-investments-api,suitability-check-api; market-order-api; deposits/current-account-api
+APP-0079,investment-portfolio,https://git.example.local/wealth/investment-portfolio.git,develop,service,mvn -q verify,"danh mục đầu tư, tái cân bằng",,investment-portfolio-api,securities-position-api; product/market-data-api
+APP-0080,market-order,https://git.example.local/wealth/market-order.git,develop,service,mvn -q verify,"lệnh chứng khoán, đặt lệnh",,market-order-api,securities-position-api
+APP-0081,suitability-check,https://git.example.local/wealth/suitability-check.git,develop,service,mvn -q verify,"khẩu vị rủi ro, đánh giá phù hợp",,suitability-check-api,party/party-directory-api
+APP-0082,securities-position,https://git.example.local/wealth/securities-position.git,develop,service,mvn -q verify,"số dư chứng khoán, lưu ký",,securities-position-api,-

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: collateral-management
+  description: "Quản lý, định giá và giải chấp tài sản bảo đảm (BIAN: Collateral Asset Administration)"
+  annotations:
+    system-map.local/remote: https://git.example.local/lending/collateral-management.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tài sản bảo đảm, định giá, giải chấp"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: lending-team
+  system: collateral
+  providesApis: ["collateral-management-api"]
+  consumesApis: ["party/party-directory-api"]

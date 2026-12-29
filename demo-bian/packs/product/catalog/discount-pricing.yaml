@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: discount-pricing
+  description: "Chính sách giảm phí và ưu đãi giá theo nhóm khách hàng (BIAN: Discount Pricing)"
+  annotations:
+    system-map.local/remote: https://git.example.local/product/discount-pricing.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "giảm phí, ưu đãi giá, miễn phí"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: product-team
+  system: product-management
+  providesApis: ["discount-pricing-api"]
+  consumesApis: ["product-directory-api"]

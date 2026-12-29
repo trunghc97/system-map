@@ -1,0 +1,27 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: custody-collateral-documents
+  description: "BIAN: Custody, Collateral & Documents"
+spec:
+  owner: lending-team
+  domain: operations
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: operational-services
+  description: "BIAN: Operational Services"
+spec:
+  owner: lending-team
+  domain: operations
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: loans-deposits
+  description: "BIAN: Loans & Deposits"
+spec:
+  owner: lending-team
+  domain: products

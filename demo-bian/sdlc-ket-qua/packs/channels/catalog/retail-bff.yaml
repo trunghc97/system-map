@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: retail-bff
+  description: "Lớp API gom dữ liệu cho mobile banking cá nhân (BIAN: eBranch Operations)"
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/retail-bff.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "bff cá nhân, api mobile"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: channels-team
+  system: digital-channel
+  providesApis: ["retail-bff-api"]
+  consumesApis: ["party-authentication-api", "deposits/current-account-api", "deposits/savings-account-api", "payments/payment-order-api", "cards/credit-card-api", "party/party-directory-api"]

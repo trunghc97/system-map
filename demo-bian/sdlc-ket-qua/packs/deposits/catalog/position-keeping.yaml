@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: position-keeping
+  description: "Sổ giao dịch chi tiết và tính số dư theo thời gian thực (BIAN: Position Keeping)"
+  annotations:
+    system-map.local/remote: https://git.example.local/deposits/position-keeping.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "sổ phụ, bút toán chi tiết, lịch sử giao dịch"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: deposits-team
+  system: account-management
+  providesApis: ["position-keeping-api"]
+  consumesApis: []

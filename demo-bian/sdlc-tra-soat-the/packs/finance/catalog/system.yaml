@@ -1,0 +1,18 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: compliance
+  description: "BIAN: Compliance"
+spec:
+  owner: finance-team
+  domain: finance-risk-management
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: accounting-services
+  description: "BIAN: Accounting Services"
+spec:
+  owner: finance-team
+  domain: operations

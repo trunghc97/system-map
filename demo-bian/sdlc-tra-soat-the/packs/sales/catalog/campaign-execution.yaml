@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: campaign-execution
+  description: "Chạy chiến dịch tiếp thị theo tập khách hàng (BIAN: Customer Campaign Execution)"
+  annotations:
+    system-map.local/remote: https://git.example.local/sales/campaign-execution.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "chiến dịch, khuyến mãi, tiếp thị"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: sales-team
+  system: sales
+  providesApis: ["campaign-execution-api"]
+  consumesApis: ["party/party-directory-api", "channels/notification-hub-api"]

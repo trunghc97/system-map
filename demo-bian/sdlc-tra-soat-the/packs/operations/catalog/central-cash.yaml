@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: central-cash
+  description: "Điều chuyển tiền mặt giữa kho quỹ và chi nhánh (BIAN: Branch Currency Distribution)"
+  annotations:
+    system-map.local/remote: https://git.example.local/operations/central-cash.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "kho quỹ, tiền mặt, điều quỹ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: operations-team
+  system: distribution
+  providesApis: ["central-cash-api"]
+  consumesApis: ["finance/financial-accounting-api"]

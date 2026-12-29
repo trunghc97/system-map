@@ -1,0 +1,8 @@
+{"BA": {"phien": 1, "loi_goi_llm": 2, "vao_moi": 4, "vao_ghi_cache": 8640, "vao_doc_cache": 4343, "ra": 3256, "vao": 12987, "giay": 20},
+ "architect": {"phien": 1, "loi_goi_llm": 4, "vao_moi": 8, "vao_ghi_cache": 15081, "vao_doc_cache": 29375, "ra": 3491, "vao": 44464, "giay": 24},
+ "dev": {"phien": 4, "loi_goi_llm": 19, "vao_moi": 44, "vao_ghi_cache": 75479, "vao_doc_cache": 214278, "ra": 20278, "vao": 289801, "giay": 54},
+ "tester": {"phien": 3, "loi_goi_llm": 12, "vao_moi": 24, "vao_ghi_cache": 44162, "vao_doc_cache": 156869, "ra": 9948, "vao": 201055, "giay": 64},
+ "reviewer": {"phien": 1, "loi_goi_llm": 2, "vao_moi": 4, "vao_ghi_cache": 31147, "vao_doc_cache": 28070, "ra": 2952, "vao": 59221, "giay": 23},
+ "tài liệu": {"phien": 1, "loi_goi_llm": 1, "vao_moi": 2, "vao_ghi_cache": 27931, "vao_doc_cache": 0, "ra": 4262, "vao": 27933, "giay": 26},
+ "ops": {"phien": 1, "loi_goi_llm": 2, "vao_moi": 4, "vao_ghi_cache": 7717, "vao_doc_cache": 4226, "ra": 2748, "vao": 11947, "giay": 17},
+ "tổng": {"phien": 12, "loi_goi_llm": 42, "vao_moi": 90, "vao_ghi_cache": 210157, "vao_doc_cache": 437161, "ra": 46935, "vao": 647408}}

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: card-billing
+  description: "Lập sao kê thẻ, tính số tiền tối thiểu và ghi nhận thanh toán (BIAN: Card Billing & Payments)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/card-billing.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "sao kê thẻ, số tiền thanh toán tối thiểu, kỳ sao kê, lãi thẻ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: cards
+  providesApis: ["card-billing-api"]
+  consumesApis: ["credit-card-api", "product/product-directory-api", "channels/notification-hub-api"]

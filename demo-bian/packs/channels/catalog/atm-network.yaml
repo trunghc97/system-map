@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: atm-network
+  description: "Vận hành mạng lưới ATM và rút tiền (BIAN: ATM Network Operations)"
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/atm-network.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "ATM, CDM, rút tiền mặt"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: channels-team
+  system: channel-specific
+  providesApis: ["atm-network-api"]
+  consumesApis: ["cards/card-authorization-api"]

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-eligibility
+  description: "Kiểm tra khách hàng có đủ điều kiện dùng sản phẩm (BIAN: Customer Product and Service Eligibility)"
+  annotations:
+    system-map.local/remote: https://git.example.local/party/customer-eligibility.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "đủ điều kiện, điều kiện sản phẩm"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: party-team
+  system: relationship-management
+  providesApis: ["customer-eligibility-api"]
+  consumesApis: ["product/product-directory-api", "party-directory-api", "risk/credit-rating-api"]

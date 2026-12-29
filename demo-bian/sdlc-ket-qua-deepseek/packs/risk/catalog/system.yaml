@@ -1,0 +1,16 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: credit-risk
+spec:
+  owner: risk-team
+  domain: risk-and-compliance
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: financial-crime
+spec:
+  owner: risk-team
+  domain: risk-and-compliance

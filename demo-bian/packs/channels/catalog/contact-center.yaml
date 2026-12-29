@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: contact-center
+  description: "Tổng đài, trò chuyện trực tuyến và phân luồng cuộc gọi (BIAN: Contact Center Operations)"
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/contact-center.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tổng đài, chat, cuộc gọi"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: channels-team
+  system: servicing
+  providesApis: ["contact-center-api"]
+  consumesApis: ["party/party-directory-api", "sales/servicing-case-api", "party/customer-event-history-api"]

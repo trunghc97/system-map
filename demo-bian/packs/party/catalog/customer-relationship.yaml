@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-relationship
+  description: "Phân công cán bộ quản lý và kế hoạch chăm sóc khách hàng (BIAN: Customer Relationship Management)"
+  annotations:
+    system-map.local/remote: https://git.example.local/party/customer-relationship.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "cán bộ quản lý khách hàng, RM, chăm sóc khách hàng"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: party-team
+  system: relationship-management
+  providesApis: ["customer-relationship-api"]
+  consumesApis: ["party-directory-api", "customer-event-history-api"]

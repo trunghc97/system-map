@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: notification-hub
+  description: "Gửi SMS, email và thông báo đẩy cho khách hàng (BIAN: Correspondence)"
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/notification-hub.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "SMS, email, thông báo, push, biến động số dư"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: channels-team
+  system: cross-channel
+  providesApis: ["notification-hub-api"]
+  consumesApis: ["party/party-directory-api"]

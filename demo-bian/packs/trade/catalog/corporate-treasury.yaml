@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: corporate-treasury
+  description: "Quản lý thanh khoản và nguồn vốn của ngân hàng (BIAN: Corporate Treasury)"
+  annotations:
+    system-map.local/remote: https://git.example.local/trade/corporate-treasury.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "thanh khoản, nguồn vốn, liên ngân hàng treasury"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: trade-team
+  system: group-treasury
+  providesApis: ["corporate-treasury-api"]
+  consumesApis: ["product/market-data-api", "finance/financial-accounting-api"]

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: card-authorization
+  description: "Cấp phép giao dịch thẻ theo thời gian thực (BIAN: Card Authorization)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/card-authorization.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "cấp phép thẻ, chuẩn chi, ISO 8583"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: cards
+  providesApis: ["card-authorization-api"]
+  consumesApis: ["credit-card-api", "risk/fraud-evaluation-api", "deposits/current-account-api", "limit-service-api"]

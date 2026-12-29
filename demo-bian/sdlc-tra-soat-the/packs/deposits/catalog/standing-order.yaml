@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: standing-order
+  description: "Lệnh chuyển tiền định kỳ theo lịch khách đặt (BIAN: Standing Order)"
+  annotations:
+    system-map.local/remote: https://git.example.local/deposits/standing-order.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "chuyển tiền định kỳ, lệnh định kỳ, đặt lịch chuyển tiền"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: deposits-team
+  system: loans-deposits
+  providesApis: ["standing-order-api"]
+  consumesApis: ["payments/payment-order-api", "current-account-api", "channels/notification-hub-api"]

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: suitability-check
+  description: "Đánh giá khẩu vị rủi ro trước khi bán sản phẩm đầu tư (BIAN: Suitability Checking)"
+  annotations:
+    system-map.local/remote: https://git.example.local/wealth/suitability-check.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "khẩu vị rủi ro, đánh giá phù hợp"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: wealth-team
+  system: market-trading
+  providesApis: ["suitability-check-api"]
+  consumesApis: ["party/party-directory-api"]

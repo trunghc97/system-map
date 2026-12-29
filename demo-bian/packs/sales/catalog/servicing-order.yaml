@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: servicing-order
+  description: "Yêu cầu thay đổi thông tin hoặc dịch vụ của khách hàng (BIAN: Servicing Order)"
+  annotations:
+    system-map.local/remote: https://git.example.local/sales/servicing-order.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "đổi thông tin, yêu cầu dịch vụ, đổi địa chỉ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: sales-team
+  system: customer-care
+  providesApis: ["servicing-order-api"]
+  consumesApis: ["party/party-directory-api", "party/customer-agreement-api"]

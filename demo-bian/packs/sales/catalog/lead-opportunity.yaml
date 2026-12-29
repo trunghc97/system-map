@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: lead-opportunity
+  description: "Theo dõi khách hàng tiềm năng và cơ hội bán (BIAN: Lead/Opportunity Management)"
+  annotations:
+    system-map.local/remote: https://git.example.local/sales/lead-opportunity.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "khách hàng tiềm năng, lead, cơ hội bán"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: sales-team
+  system: sales
+  providesApis: ["lead-opportunity-api"]
+  consumesApis: ["party/party-directory-api", "party/customer-relationship-api"]

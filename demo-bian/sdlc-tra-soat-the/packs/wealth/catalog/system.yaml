@@ -1,0 +1,27 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: investment-services
+  description: "BIAN: Investment Services"
+spec:
+  owner: wealth-team
+  domain: customers
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: accounting-services
+  description: "BIAN: Accounting Services"
+spec:
+  owner: wealth-team
+  domain: operations
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: market-trading
+  description: "BIAN: Market Trading"
+spec:
+  owner: wealth-team
+  domain: products

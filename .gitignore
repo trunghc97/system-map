@@ -1,0 +1,22 @@
+# Bí mật: khóa LLM, token hub, cấu hình sinh ra có kèm token
+*.env
+.hub/
+demo-bian/sdlc-*/*.yaml
+demo-bian/sdlc-*/mcp*.json
+push.yaml
+config.hub.yaml
+
+# Sinh ra khi build hoặc chạy
+/bin/
+/data/
+hub-data/
+.dong-bo/
+trong/
+__pycache__/
+*.log
+.DS_Store
+
+# Repo giả, mỗi thư mục là một git riêng
+demo-bian/ws/
+demo-bian/sdlc-*/ws/
+demo/ws-*/

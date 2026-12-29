@@ -1,0 +1,8 @@
+packs:
+  - /Users/iteazy/development/system-map/examples/identity
+  - /Users/iteazy/development/system-map/examples/channels
+workspace_roots:
+  - /Users/iteazy/development/system-map/demo/ws-identity
+  - /Users/iteazy/development/system-map/demo/ws-channels
+  - /Users/iteazy/development/system-map/demo/ws-khac
+cache: /Users/iteazy/development/system-map/demo/.cache

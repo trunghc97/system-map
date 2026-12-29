@@ -1,0 +1,36 @@
+### cards/card-case
+diff --git a/src/CaseService.java b/src/CaseService.java
+index 66ca52f..464fa89 100644
+--- a/src/CaseService.java
++++ b/src/CaseService.java
+@@ -67,10 +67,11 @@ class CaseService {
+         TransactionInfo tx = cards.findTransaction(cardId, transactionId)
+                 .orElseThrow(() -> new CaseException(404, "CASE-404", "Không tìm thấy giao dịch", null));
+         ClearingInfo ci = clearing.findClearing(cardId, transactionId).orElse(null);
+-        if (ci == null || !ci.posted() || ci.statementDate() == null)
++        if (ci == null || !ci.posted())
+             throw new CaseException(422, "CASE-425", "Giao dịch chưa hạch toán", null);
+         LocalDate today = LocalDate.now(clock.withZone(VN));
+-        if (today.isAfter(ci.statementDate().plusDays(DEADLINE_DAYS)))
++        // Đã hạch toán nhưng chưa đến ngày lập sao kê: chưa bắt đầu tính hạn 60 ngày
++        if (ci.statementDate() != null && today.isAfter(ci.statementDate().plusDays(DEADLINE_DAYS)))
+             throw new CaseException(422, "CASE-410", "Quá 60 ngày kể từ ngày lập sao kê", null);
+         repo.findByCard(cardId).stream()
+                 .filter(c -> c.transactionId().equals(transactionId) && c.status().isOpen()).findFirst()
+diff --git a/src/CaseServiceTest.java b/src/CaseServiceTest.java
+index 98839ca..6432f72 100644
+--- a/src/CaseServiceTest.java
++++ b/src/CaseServiceTest.java
+@@ -58,6 +58,12 @@ public class CaseServiceTest {
+         check(s.list("C1").isEmpty(), "CASE-425 không tạo hồ sơ");
+         System.out.println("PASS CASE-425");
+ 
++        // Đã hạch toán, chưa đến ngày lập sao kê: vẫn nhận
++        s = svc(vn(2026, 10, 15, 9, 0));
++        clearing.put("NOSTMT", new ClearingInfo(true, null));
++        check(s.create("C1", "NOSTMT", "SAI_SO_TIEN", "MOBILE").status() == CaseStatus.TIEP_NHAN, "đã hạch toán chưa có sao kê");
++        System.out.println("PASS da hach toan chua lap sao ke");
++
+         // Ngày thứ 60 được nhận
+         s = svc(vn(2026, 11, 30, 23, 59));
+         check(s.create("C1", "T1", "SAI_SO_TIEN", "MOBILE").status() == CaseStatus.TIEP_NHAN, "ngày 60");

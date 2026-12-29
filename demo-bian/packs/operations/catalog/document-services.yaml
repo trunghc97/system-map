@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: document-services
+  description: "Số hóa, phân loại và kiểm tra chứng từ (BIAN: Document Services)"
+  annotations:
+    system-map.local/remote: https://git.example.local/operations/document-services.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "chứng từ, số hóa, OCR"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: operations-team
+  system: custody-collateral-documents
+  providesApis: ["document-services-api"]
+  consumesApis: ["archive-services-api"]

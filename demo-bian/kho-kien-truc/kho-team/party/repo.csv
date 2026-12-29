@@ -1,0 +1,8 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0001,party-directory,https://git.example.local/party/party-directory.git,develop,service,mvn -q verify,"hồ sơ khách hàng, CIF, thông tin khách hàng",,party-directory-api,-
+APP-0002,party-lifecycle,https://git.example.local/party/party-lifecycle.git,develop,service,mvn -q verify,"KYC, eKYC, định danh, mở khách hàng",,party-lifecycle-api,party-directory-api; risk/aml-screening-api
+APP-0003,customer-agreement,https://git.example.local/party/customer-agreement.git,develop,service,mvn -q verify,"hợp đồng, điều khoản, ký điện tử",,customer-agreement-api,party-directory-api
+APP-0004,legal-entity-directory,https://git.example.local/party/legal-entity-directory.git,develop,service,mvn -q verify,"pháp nhân, người đại diện, chủ sở hữu hưởng lợi",,legal-entity-directory-api,party-directory-api
+APP-0005,customer-relationship,https://git.example.local/party/customer-relationship.git,develop,service,mvn -q verify,"cán bộ quản lý khách hàng, RM, chăm sóc khách hàng",,customer-relationship-api,party-directory-api; customer-event-history-api
+APP-0006,customer-event-history,https://git.example.local/party/customer-event-history.git,develop,service,mvn -q verify,"lịch sử khách hàng, sự kiện khách hàng",,customer-event-history-api,-
+APP-0007,customer-eligibility,https://git.example.local/party/customer-eligibility.git,develop,service,mvn -q verify,"đủ điều kiện, điều kiện sản phẩm",,customer-eligibility-api,product/product-directory-api; party-directory-api; risk/credit-rating-api

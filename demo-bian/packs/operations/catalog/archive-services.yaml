@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: archive-services
+  description: "Lưu trữ hồ sơ theo thời hạn quy định (BIAN: Archive Services)"
+  annotations:
+    system-map.local/remote: https://git.example.local/operations/archive-services.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "lưu trữ hồ sơ, thời hạn lưu trữ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: operations-team
+  system: custody-collateral-documents
+  providesApis: ["archive-services-api"]
+  consumesApis: []

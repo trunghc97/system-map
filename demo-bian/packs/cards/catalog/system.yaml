@@ -1,0 +1,45 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: customer-care
+  description: "BIAN: Customer Care"
+spec:
+  owner: cards-team
+  domain: customers
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: accounting-services
+  description: "BIAN: Accounting Services"
+spec:
+  owner: cards-team
+  domain: operations
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: clearing-settlement
+  description: "BIAN: Clearing & Settlement"
+spec:
+  owner: cards-team
+  domain: operations
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: operational-services
+  description: "BIAN: Operational Services"
+spec:
+  owner: cards-team
+  domain: operations
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: cards
+  description: "BIAN: Cards"
+spec:
+  owner: cards-team
+  domain: products

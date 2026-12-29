@@ -1,0 +1,24 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: marketing
+spec:
+  owner: sales-team
+  domain: sales-and-service
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: sales
+spec:
+  owner: sales-team
+  domain: sales-and-service
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: servicing
+spec:
+  owner: sales-team
+  domain: sales-and-service

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cheque-processing
+  description: "Nhờ thu và thanh toán séc (BIAN: Cheque Processing)"
+  annotations:
+    system-map.local/remote: https://git.example.local/payments/cheque-processing.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "séc, nhờ thu séc"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: clearing-settlement
+  providesApis: ["cheque-processing-api"]
+  consumesApis: ["deposits/current-account-api", "deposits/position-keeping-api"]

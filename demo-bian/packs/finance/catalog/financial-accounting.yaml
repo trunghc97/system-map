@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: financial-accounting
+  description: "Sổ cái tổng hợp và hạch toán cuối ngày (BIAN: Financial Accounting)"
+  annotations:
+    system-map.local/remote: https://git.example.local/finance/financial-accounting.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "sổ cái, GL, hạch toán cuối ngày, EOD"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: finance-team
+  system: accounting-services
+  providesApis: ["financial-accounting-api"]
+  consumesApis: ["deposits/position-keeping-api"]

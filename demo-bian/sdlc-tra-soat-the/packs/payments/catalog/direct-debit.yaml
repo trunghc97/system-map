@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: direct-debit
+  description: "Thu hóa đơn và trích nợ tự động theo ủy quyền (BIAN: Direct Debit)"
+  annotations:
+    system-map.local/remote: https://git.example.local/payments/direct-debit.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "trích nợ tự động, thanh toán hóa đơn, điện nước"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: corporate-banking
+  providesApis: ["direct-debit-api"]
+  consumesApis: ["direct-debit-mandate-api", "payment-order-api"]

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: market-order
+  description: "Tiếp nhận và chuyển lệnh mua bán chứng khoán (BIAN: Market Order)"
+  annotations:
+    system-map.local/remote: https://git.example.local/wealth/market-order.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "lệnh chứng khoán, đặt lệnh"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: wealth-team
+  system: market-trading
+  providesApis: ["market-order-api"]
+  consumesApis: ["securities-position-api"]

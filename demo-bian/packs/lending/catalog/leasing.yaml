@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: leasing
+  description: "Cho thuê tài chính máy móc và phương tiện (BIAN: Leasing)"
+  annotations:
+    system-map.local/remote: https://git.example.local/lending/leasing.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "cho thuê tài chính, thuê mua"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: lending-team
+  system: loans-deposits
+  providesApis: ["leasing-api"]
+  consumesApis: ["risk/credit-rating-api", "corporate-loan-api"]

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ach-operations
+  description: "Kết nối chuyển mạch chuyển tiền nhanh trong nước (BIAN: ACH Operations)"
+  annotations:
+    system-map.local/remote: https://git.example.local/payments/ach-operations.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "chuyển nhanh, liên ngân hàng, chuyển mạch, VietQR"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: clearing
+  providesApis: ["ach-operations-api"]
+  consumesApis: []

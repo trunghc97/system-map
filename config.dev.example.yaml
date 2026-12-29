@@ -1,0 +1,10 @@
+# Máy dev: ~/.system-map/config.yaml
+workspace_roots:
+  - ~/work/identity
+  - ~/work/channels
+hub:
+  url: https://system-map.example.local
+  token_env: SYSTEM_MAP_TOKEN
+# Chỉ cần khi đang sửa kho của team mình hoặc chưa có hub:
+# packs: [~/work/knowledge-identity]
+# llm: { base_url: http://localhost:11434/v1, model: <tên model> }

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-event-history
+  description: "Dòng thời gian các sự kiện đáng chú ý của khách hàng (BIAN: Customer Event History)"
+  annotations:
+    system-map.local/remote: https://git.example.local/party/customer-event-history.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "lịch sử khách hàng, sự kiện khách hàng"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: party-team
+  system: relationship-management
+  providesApis: ["customer-event-history-api"]
+  consumesApis: []

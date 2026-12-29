@@ -1,0 +1,11 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0032,consumer-loan,https://git.example.local/lending/consumer-loan.git,develop,service,mvn -q verify,"vay tiêu dùng, giải ngân, trả nợ",,consumer-loan-api,risk/credit-rating-api; deposits/current-account-api; product/interest-rate-api
+APP-0033,mortgage-loan,https://git.example.local/lending/mortgage-loan.git,develop,service,mvn -q verify,"vay mua nhà, thế chấp, vay thế chấp",,mortgage-loan-api,risk/credit-rating-api; collateral-management-api; deposits/current-account-api; product/interest-rate-api
+APP-0034,corporate-loan,https://git.example.local/lending/corporate-loan.git,develop,service,mvn -q verify,"vay doanh nghiệp, khế ước, hạn mức tín dụng",,corporate-loan-api,risk/credit-rating-api; collateral-management-api; deposits/current-account-api
+APP-0035,collateral-management,https://git.example.local/lending/collateral-management.git,develop,service,mvn -q verify,"tài sản bảo đảm, định giá, giải chấp",,collateral-management-api,party/party-directory-api
+APP-0036,loan-underwriting,https://git.example.local/lending/loan-underwriting.git,develop,service,mvn -q verify,"thẩm định, phê duyệt hồ sơ vay",,loan-underwriting-api,risk/credit-rating-api; collateral-management-api; operations/document-services-api
+APP-0037,loan-disbursement,https://git.example.local/lending/loan-disbursement.git,develop,service,mvn -q verify,"điều kiện giải ngân, lệnh giải ngân",,loan-disbursement-api,deposits/current-account-api; payments/payment-order-api
+APP-0038,delinquent-account,https://git.example.local/lending/delinquent-account.git,develop,service,mvn -q verify,"quá hạn, nhắc nợ, nhóm nợ",,delinquent-account-api,consumer-loan-api; mortgage-loan-api; channels/notification-hub-api
+APP-0039,account-recovery,https://git.example.local/lending/account-recovery.git,develop,service,mvn -q verify,"nợ xấu, thu hồi nợ, xử lý nợ",,account-recovery-api,delinquent-account-api; collateral-management-api
+APP-0040,syndicated-loan,https://git.example.local/lending/syndicated-loan.git,develop,service,mvn -q verify,"hợp vốn, đồng tài trợ",,syndicated-loan-api,corporate-loan-api; payments/swift-gateway-api
+APP-0041,leasing,https://git.example.local/lending/leasing.git,develop,service,mvn -q verify,"cho thuê tài chính, thuê mua",,leasing-api,risk/credit-rating-api; corporate-loan-api

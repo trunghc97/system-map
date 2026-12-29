@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: market-data
+  description: "Thu thập tỷ giá và dữ liệu thị trường từ nhà cung cấp (BIAN: Market Information Management)"
+  annotations:
+    system-map.local/remote: https://git.example.local/product/market-data.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tỷ giá, ngoại tệ, dữ liệu thị trường"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: product-team
+  system: market-data
+  providesApis: ["market-data-api"]
+  consumesApis: []

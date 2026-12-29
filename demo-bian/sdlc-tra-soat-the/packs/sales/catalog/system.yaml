@@ -1,0 +1,18 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: customer-care
+  description: "BIAN: Customer Care"
+spec:
+  owner: sales-team
+  domain: customers
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: sales
+  description: "BIAN: Sales"
+spec:
+  owner: sales-team
+  domain: customers

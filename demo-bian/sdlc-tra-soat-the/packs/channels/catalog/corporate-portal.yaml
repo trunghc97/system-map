@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: corporate-portal
+  description: "Cổng ngân hàng điện tử cho khách hàng doanh nghiệp (BIAN: E-Branch Operations)"
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/corporate-portal.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "web doanh nghiệp, duyệt lệnh, cổng doanh nghiệp"
+    system-map.local/build: "npm ci && npm test"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: website
+  lifecycle: production
+  owner: channels-team
+  system: channel-specific
+  providesApis: []
+  consumesApis: ["party-authentication-api", "access-entitlement-api", "deposits/corporate-current-account-api", "deposits/current-account-api", "payments/payment-order-api", "trade/letter-of-credit-api", "lending/corporate-loan-api", "payments/cash-management-api"]

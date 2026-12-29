@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-agreement
+  description: "Quản lý hợp đồng khung giữa ngân hàng và khách hàng (BIAN: Customer Agreement)"
+  annotations:
+    system-map.local/remote: https://git.example.local/party/customer-agreement.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "hợp đồng, điều khoản, ký điện tử"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: party-team
+  system: customer-management
+  providesApis: ["customer-agreement-api"]
+  consumesApis: ["party-directory-api"]

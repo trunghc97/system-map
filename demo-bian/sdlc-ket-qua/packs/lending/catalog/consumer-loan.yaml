@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: consumer-loan
+  description: "Vay tiêu dùng: giải ngân, lịch trả nợ và thu nợ (BIAN: Consumer Loan)"
+  annotations:
+    system-map.local/remote: https://git.example.local/lending/consumer-loan.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "vay tiêu dùng, giải ngân, trả nợ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: lending-team
+  system: loans
+  providesApis: ["consumer-loan-api"]
+  consumesApis: ["risk/credit-rating-api", "deposits/current-account-api", "product/interest-rate-api"]

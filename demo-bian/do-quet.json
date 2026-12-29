@@ -1,0 +1,15 @@
+{
+ "quan_he": 184,
+ "tim_dung": 152,
+ "can_nguoi_chon": 2,
+ "bao_nham": 0,
+ "theo_kieu": {
+  "feign": "31+0/31",
+  "url trong yaml": "29+2/31",
+  "url k8s": "31+0/31",
+  "biến môi trường": "31+0/31",
+  "bản sao đặc tả": "30+0/30",
+  "ghép lúc chạy": "0+0/15",
+  "kafka": "0+0/15"
+ }
+}

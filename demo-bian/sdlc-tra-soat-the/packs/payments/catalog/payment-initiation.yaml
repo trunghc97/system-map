@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payment-initiation
+  description: "Nhận yêu cầu thanh toán từ bên thứ ba qua Open API (BIAN: Payment Initiation)"
+  annotations:
+    system-map.local/remote: https://git.example.local/payments/payment-initiation.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "open api, bên thứ ba, khởi tạo thanh toán"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: consumer-banking
+  providesApis: ["payment-initiation-api"]
+  consumesApis: ["payment-order-api", "party/customer-agreement-api"]

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: fraud-evaluation
+  description: "Chấm điểm gian lận giao dịch theo thời gian thực (BIAN: Fraud Evaluation)"
+  annotations:
+    system-map.local/remote: https://git.example.local/risk/fraud-evaluation.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "gian lận, chấm điểm giao dịch, fraud"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: risk-team
+  system: financial-crime
+  providesApis: ["fraud-evaluation-api"]
+  consumesApis: ["party/party-directory-api"]

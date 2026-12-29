@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-position
+  description: "Tổng hợp tài sản và dư nợ của một khách hàng (BIAN: Customer Position)"
+  annotations:
+    system-map.local/remote: https://git.example.local/deposits/customer-position.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tổng tài sản, vị thế khách hàng, tổng dư nợ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: deposits-team
+  system: accounting-services
+  providesApis: ["customer-position-api"]
+  consumesApis: ["current-account-api", "savings-account-api", "term-deposit-api", "lending/consumer-loan-api", "cards/credit-card-api"]

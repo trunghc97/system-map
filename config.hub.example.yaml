@@ -1,0 +1,17 @@
+# Server tổng hợp: system-map hub -config config.hub.yaml
+listen: 0.0.0.0:8080            # đặt sau ingress có TLS
+data_dir: /data
+# scope: team                  # bật khi hub này chỉ gồm một phần hệ thống: kết quả sẽ kèm cảnh báo
+llm:
+  base_url: https://llm.example.local/v1   # máy chủ theo chuẩn OpenAI
+  model: <tên model>
+  api_key_env: LLM_API_KEY
+tokens:                          # sinh bằng: system-map token TÊN
+  - name: ci-identity
+    sha256: <mã băm>
+    publish: [identity]          # chỉ import được kho identity
+    expires: 2027-06-30T00:00:00Z
+  - name: nguyen-van-a
+    sha256: <mã băm>
+    read: ["*"]                  # mọi kho visibility group
+    expires: 2027-06-30T00:00:00Z

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: servicing-case
+  description: "Tiếp nhận và xử lý khiếu nại, tra soát (BIAN: Customer Case Management)"
+  annotations:
+    system-map.local/remote: https://git.example.local/sales/servicing-case.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "khiếu nại, tra soát, yêu cầu hỗ trợ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: sales-team
+  system: servicing
+  providesApis: ["servicing-case-api"]
+  consumesApis: ["party/party-directory-api", "payments/payment-execution-api"]

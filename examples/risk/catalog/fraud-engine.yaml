@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: fraud-engine
+  description: Chấm điểm rủi ro giao dịch theo thời gian thực
+  annotations:
+    system-map.local/remote: https://git.example.local/risk/fraud-engine.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "gian lận, rủi ro, chấm điểm giao dịch"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: risk-team
+  system: risk
+  providesApis: [fraud-openapi]
+  consumesApis: [identity/auth-openapi]

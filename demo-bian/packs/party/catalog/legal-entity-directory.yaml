@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: legal-entity-directory
+  description: "Pháp nhân, cơ cấu sở hữu và người đại diện của doanh nghiệp (BIAN: Legal Entity Directory)"
+  annotations:
+    system-map.local/remote: https://git.example.local/party/legal-entity-directory.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "pháp nhân, người đại diện, chủ sở hữu hưởng lợi"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: party-team
+  system: party-reference
+  providesApis: ["legal-entity-directory-api"]
+  consumesApis: ["party-directory-api"]

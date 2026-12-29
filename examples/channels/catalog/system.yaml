@@ -1,0 +1,16 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: mobile
+spec:
+  owner: channels-team
+  domain: kenh-so
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: web
+spec:
+  owner: channels-team
+  domain: kenh-so

@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: mortgage-loan
+  description: "Vay mua nhà có tài sản bảo đảm (BIAN: Mortgage Loan)"
+  annotations:
+    system-map.local/remote: https://git.example.local/lending/mortgage-loan.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "vay mua nhà, thế chấp, vay thế chấp"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: lending-team
+  system: loans
+  providesApis: ["mortgage-loan-api"]
+  consumesApis: ["risk/credit-rating-api", "collateral-management-api", "deposits/current-account-api", "product/interest-rate-api"]

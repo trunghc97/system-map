@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: card-case
+  description: "Hồ sơ tra soát giao dịch thẻ và đòi bồi hoàn với tổ chức thẻ (BIAN: Card Case)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/card-case.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tra soát thẻ, giao dịch thẻ bị tranh chấp, chargeback, bồi hoàn"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: customer-care
+  providesApis: ["card-case-api"]
+  consumesApis: ["credit-card-api", "card-clearing-api", "channels/notification-hub-api"]

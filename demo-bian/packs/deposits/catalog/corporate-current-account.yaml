@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: corporate-current-account
+  description: "Tài khoản thanh toán của doanh nghiệp và thấu chi (BIAN: Corporate Current Account)"
+  annotations:
+    system-map.local/remote: https://git.example.local/deposits/corporate-current-account.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tài khoản doanh nghiệp, thấu chi doanh nghiệp"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: deposits-team
+  system: corporate-banking
+  providesApis: ["corporate-current-account-api"]
+  consumesApis: ["position-keeping-api", "product/product-directory-api", "party/legal-entity-directory-api"]

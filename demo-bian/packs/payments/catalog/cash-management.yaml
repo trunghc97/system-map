@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cash-management
+  description: "Quản lý dòng tiền, chi lương và gom vốn cho doanh nghiệp (BIAN: Cash Management & Account Services)"
+  annotations:
+    system-map.local/remote: https://git.example.local/payments/cash-management.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "quản lý dòng tiền, chi lương, gom vốn"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: corporate-banking
+  providesApis: ["cash-management-api"]
+  consumesApis: ["deposits/corporate-current-account-api", "payment-order-api"]

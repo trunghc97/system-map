@@ -1,0 +1,27 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: clearing-settlement
+  description: "BIAN: Clearing & Settlement"
+spec:
+  owner: payments-team
+  domain: operations
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: consumer-banking
+  description: "BIAN: Consumer Banking"
+spec:
+  owner: payments-team
+  domain: products
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: corporate-banking
+  description: "BIAN: Corporate Banking"
+spec:
+  owner: payments-team
+  domain: products

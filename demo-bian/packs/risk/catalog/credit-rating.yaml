@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: credit-rating
+  description: "Xếp hạng tín dụng nội bộ và tra cứu CIC (BIAN: Customer Credit Rating)"
+  annotations:
+    system-map.local/remote: https://git.example.local/risk/credit-rating.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "xếp hạng tín dụng, CIC, điểm tín dụng"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: risk-team
+  system: relationship-management
+  providesApis: ["credit-rating-api"]
+  consumesApis: ["party/party-directory-api"]

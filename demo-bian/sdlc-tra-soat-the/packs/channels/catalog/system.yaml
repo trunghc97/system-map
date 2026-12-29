@@ -1,0 +1,36 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: channel-specific
+  description: "BIAN: Channel Specific"
+spec:
+  owner: channels-team
+  domain: channels
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: cross-channel
+  description: "BIAN: Cross Channel"
+spec:
+  owner: channels-team
+  domain: channels
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: distribution
+  description: "BIAN: Distribution"
+spec:
+  owner: channels-team
+  domain: channels
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: servicing
+  description: "BIAN: Servicing"
+spec:
+  owner: channels-team
+  domain: channels

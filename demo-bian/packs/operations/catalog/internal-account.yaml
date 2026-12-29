@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: internal-account
+  description: "Tài khoản nội bộ và tài khoản trung gian của ngân hàng (BIAN: Internal Bank Account)"
+  annotations:
+    system-map.local/remote: https://git.example.local/operations/internal-account.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tài khoản nội bộ, tài khoản trung gian"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: operations-team
+  system: operational-services
+  providesApis: ["internal-account-api"]
+  consumesApis: ["deposits/position-keeping-api", "finance/financial-accounting-api"]

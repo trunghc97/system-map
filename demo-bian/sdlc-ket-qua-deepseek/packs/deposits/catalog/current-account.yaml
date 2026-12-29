@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: current-account
+  description: "Tài khoản thanh toán: mở, đóng, phong tỏa và số dư (BIAN: Current Account)"
+  annotations:
+    system-map.local/remote: https://git.example.local/deposits/current-account.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tài khoản thanh toán, số dư, phong tỏa tài khoản"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: deposits-team
+  system: deposits
+  providesApis: ["current-account-api"]
+  consumesApis: ["position-keeping-api", "product/product-directory-api", "party/party-directory-api"]

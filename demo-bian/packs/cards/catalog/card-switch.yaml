@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: card-switch
+  description: "Chuyển mạch giao dịch thẻ với tổ chức thẻ (BIAN: Card Transaction Switch)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/card-switch.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "chuyển mạch thẻ, Visa, Mastercard, NAPAS thẻ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: operational-services
+  providesApis: ["card-switch-api"]
+  consumesApis: ["card-authorization-api"]

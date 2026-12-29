@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: party-lifecycle
+  description: "Định danh khách hàng mới và rà soát hồ sơ định kỳ (BIAN: Party Lifecycle Management)"
+  annotations:
+    system-map.local/remote: https://git.example.local/party/party-lifecycle.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "KYC, eKYC, định danh, mở khách hàng"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: party-team
+  system: party-reference
+  providesApis: ["party-lifecycle-api"]
+  consumesApis: ["party-directory-api", "risk/aml-screening-api"]

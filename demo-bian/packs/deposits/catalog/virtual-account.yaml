@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: virtual-account
+  description: "Tài khoản ảo để thu hộ và nhận diện người nộp (BIAN: Virtual Account)"
+  annotations:
+    system-map.local/remote: https://git.example.local/deposits/virtual-account.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "tài khoản ảo, tài khoản định danh, thu hộ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: deposits-team
+  system: corporate-banking
+  providesApis: ["virtual-account-api"]
+  consumesApis: ["corporate-current-account-api"]

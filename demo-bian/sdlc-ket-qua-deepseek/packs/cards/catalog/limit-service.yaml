@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: limit-service
+  description: "Hạn mức chi tiêu theo từng thẻ và loại giao dịch (BIAN: Credit Card)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/limit-service.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "hạn mức thẻ, hạn mức chi tiêu"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: cards
+  providesApis: ["limit-service-api"]
+  consumesApis: []

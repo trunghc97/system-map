@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: corporate-loan
+  description: "Hạn mức và khế ước vay của khách hàng doanh nghiệp (BIAN: Corporate Loan)"
+  annotations:
+    system-map.local/remote: https://git.example.local/lending/corporate-loan.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "vay doanh nghiệp, khế ước, hạn mức tín dụng"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: lending-team
+  system: loans-deposits
+  providesApis: ["corporate-loan-api"]
+  consumesApis: ["risk/credit-rating-api", "collateral-management-api", "deposits/current-account-api"]

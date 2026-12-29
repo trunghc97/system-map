@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "system-map-bian": {
+      "command": "/Users/iteazy/development/system-map/bin/system-map",
+      "args": [
+        "serve",
+        "-config",
+        "/Users/iteazy/development/system-map/demo-bian/config.yaml"
+      ]
+    }
+  }
+}

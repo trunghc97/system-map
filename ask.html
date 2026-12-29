@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hỏi kho tri thức</title>
+<style>
+:root{color-scheme:light dark}body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:2rem 1rem}
+h1{font-size:1.4rem}label{display:block;margin:1rem 0 .3rem;font-weight:600}input,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:.6rem;border:1px solid #8888;border-radius:.4rem;background:transparent;color:inherit}
+button{width:auto;margin-top:1rem;padding:.6rem 1.4rem;background:#1f5fbf;color:#fff;border:0;cursor:pointer}button:disabled{opacity:.6}
+#a{white-space:pre-wrap;margin-top:1.5rem}#w{color:#b45309;font-weight:600}li{overflow-wrap:anywhere}
+</style>
+<h1>Hỏi kho tri thức</h1>
+<form id="f"><label for="t">Token cá nhân</label><input id="t" type="password" autocomplete="off" required>
+<label for="q">Câu hỏi</label><textarea id="q" rows="3" required placeholder="Ví dụ: Luồng chuyển đổi người dùng đi qua những repo nào?"></textarea>
+<button id="b">Hỏi</button></form>
+<div role="status" aria-live="polite"><p id="w"></p><div id="a"></div><ol id="s"></ol></div>
+<script>
+const $=i=>document.getElementById(i);
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('w').textContent='';$('a').textContent='Đang tìm…';$('s').replaceChildren();
+try{const r=await fetch('/v1/ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+$('t').value},body:JSON.stringify({question:$('q').value})});
+if(!r.ok){$('a').textContent=r.status===401?'Token không đúng hoặc đã hết hạn.':r.status===404?'Server chưa cấu hình LLM.':'Lỗi '+r.status;return}
+const d=await r.json();$('a').textContent=d.answer;if(d.status==='unverified')$('w').textContent='Câu trả lời chưa có nguồn chắc chắn, cần kiểm tra lại.';
+for(const x of d.sources){const li=document.createElement('li');li.value=x.n;const label=`${x.team} · ${x.source} · ${x.heading}`;
+if(x.url&&/^https?:/.test(x.url)){const l=document.createElement('a');l.href=x.url;l.textContent=label;l.rel='noreferrer';li.append(l)}else li.textContent=label;$('s').append(li)}
+}catch{$('a').textContent='Không kết nối được tới server.'}finally{$('b').disabled=false}};
+</script></html>

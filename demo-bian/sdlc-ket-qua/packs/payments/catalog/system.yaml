@@ -1,0 +1,16 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: clearing
+spec:
+  owner: payments-team
+  domain: operations-and-execution
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: payments
+spec:
+  owner: payments-team
+  domain: operations-and-execution

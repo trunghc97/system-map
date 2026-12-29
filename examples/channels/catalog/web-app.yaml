@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: web-app
+  description: Giao diện web cho khách hàng doanh nghiệp
+  annotations:
+    system-map.local/remote: https://git.example.local/channels/web-app.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "web, giao diện, angular, duyệt lệnh"
+    system-map.local/build: "npm ci && npm run build"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: website
+  lifecycle: production
+  owner: channels-team
+  system: web
+  providesApis: []
+  consumesApis: [identity/auth-openapi]

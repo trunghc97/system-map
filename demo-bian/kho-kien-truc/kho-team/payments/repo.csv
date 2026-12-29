@@ -1,0 +1,12 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0052,payment-order,https://git.example.local/payments/payment-order.git,develop,service,mvn -q verify,"lệnh chuyển tiền, chuyển khoản, định tuyến lệnh",,payment-order-api,payment-execution-api; risk/fraud-evaluation-api; deposits/current-account-api; limit-service-api
+APP-0053,payment-execution,https://git.example.local/payments/payment-execution.git,develop,service,mvn -q verify,"thực thi thanh toán, hoàn tiền, trạng thái lệnh",,payment-execution-api,deposits/position-keeping-api; ach-operations-api; swift-gateway-api; channels/notification-hub-api
+APP-0054,ach-operations,https://git.example.local/payments/ach-operations.git,develop,service,mvn -q verify,"chuyển nhanh, liên ngân hàng, chuyển mạch, VietQR",,ach-operations-api,-
+APP-0055,swift-gateway,https://git.example.local/payments/swift-gateway.git,develop,service,mvn -q verify,"SWIFT, ISO 20022, chuyển tiền quốc tế",,swift-gateway-api,risk/aml-screening-api
+APP-0056,limit-service,https://git.example.local/payments/limit-service.git,develop,service,mvn -q verify,"hạn mức chuyển tiền, hạn mức ngày",,limit-service-api,-
+APP-0057,payment-initiation,https://git.example.local/payments/payment-initiation.git,develop,service,mvn -q verify,"open api, bên thứ ba, khởi tạo thanh toán",,payment-initiation-api,payment-order-api; party/customer-agreement-api
+APP-0058,direct-debit-mandate,https://git.example.local/payments/direct-debit-mandate.git,develop,service,mvn -q verify,"ủy quyền trích nợ, đăng ký trích nợ tự động",,direct-debit-mandate-api,party/party-directory-api; deposits/current-account-api
+APP-0059,direct-debit,https://git.example.local/payments/direct-debit.git,develop,service,mvn -q verify,"trích nợ tự động, thanh toán hóa đơn, điện nước",,direct-debit-api,direct-debit-mandate-api; payment-order-api
+APP-0060,remittance,https://git.example.local/payments/remittance.git,develop,service,mvn -q verify,"kiều hối, nhận tiền từ nước ngoài",,remittance-api,swift-gateway-api; risk/aml-screening-api; deposits/current-account-api
+APP-0061,cheque-processing,https://git.example.local/payments/cheque-processing.git,develop,service,mvn -q verify,"séc, nhờ thu séc",,cheque-processing-api,deposits/current-account-api; deposits/position-keeping-api
+APP-0062,cash-management,https://git.example.local/payments/cash-management.git,develop,service,mvn -q verify,"quản lý dòng tiền, chi lương, gom vốn",,cash-management-api,deposits/corporate-current-account-api; payment-order-api

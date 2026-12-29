@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: auth-api
+  description: Xác thực, quản lý phiên và chuyển đổi người dùng
+  annotations:
+    system-map.local/remote: https://git.example.local/identity/auth-api.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "đăng nhập, switch user, chuyển đổi người dùng, phiên, OTP"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: identity-team
+  system: identity
+  providesApis: [auth-openapi]
+  consumesApis: []

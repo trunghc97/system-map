@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: aml-screening
+  description: "Sàng lọc danh sách cấm vận và phòng chống rửa tiền (BIAN: Regulatory Compliance)"
+  annotations:
+    system-map.local/remote: https://git.example.local/risk/aml-screening.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "AML, rửa tiền, cấm vận, sàng lọc"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: risk-team
+  system: financial-crime
+  providesApis: ["aml-screening-api"]
+  consumesApis: ["party/party-directory-api"]

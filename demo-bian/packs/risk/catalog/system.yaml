@@ -1,0 +1,45 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: relationship-management
+  description: "BIAN: Relationship Management"
+spec:
+  owner: risk-team
+  domain: customers
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: compliance
+  description: "BIAN: Compliance"
+spec:
+  owner: risk-team
+  domain: finance-risk-management
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: credit-risk
+  description: "BIAN: Credit Risk"
+spec:
+  owner: risk-team
+  domain: finance-risk-management
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: market-risk
+  description: "BIAN: Market Risk"
+spec:
+  owner: risk-team
+  domain: finance-risk-management
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: accounting-services
+  description: "BIAN: Accounting Services"
+spec:
+  owner: risk-team
+  domain: operations

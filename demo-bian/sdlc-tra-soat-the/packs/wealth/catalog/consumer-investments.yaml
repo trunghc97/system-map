@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: consumer-investments
+  description: "Mua bán chứng chỉ quỹ và trái phiếu cho khách cá nhân (BIAN: Consumer Investments)"
+  annotations:
+    system-map.local/remote: https://git.example.local/wealth/consumer-investments.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "đầu tư cá nhân, chứng chỉ quỹ, trái phiếu"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: wealth-team
+  system: investment-services
+  providesApis: ["consumer-investments-api"]
+  consumesApis: ["suitability-check-api", "market-order-api", "deposits/current-account-api"]

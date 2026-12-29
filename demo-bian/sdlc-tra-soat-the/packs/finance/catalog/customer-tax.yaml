@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-tax
+  description: "Khấu trừ và kê khai thuế trên thu nhập của khách hàng (BIAN: Customer Tax Handling)"
+  annotations:
+    system-map.local/remote: https://git.example.local/finance/customer-tax.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "thuế, khấu trừ thuế"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: finance-team
+  system: accounting-services
+  providesApis: ["customer-tax-api"]
+  consumesApis: ["financial-accounting-api", "party/party-directory-api"]

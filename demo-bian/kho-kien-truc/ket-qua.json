@@ -1,0 +1,23 @@
+{
+ "chi_kho_kien_truc": {
+  "dung": 170,
+  "thieu": 14,
+  "thua": 6
+ },
+ "chi_kho_kien_truc_ung_dung_nhieu_repo": {
+  "dung": 20,
+  "tong": 34
+ },
+ "them_api_cua_team": {
+  "dung": 184,
+  "thieu": 0,
+  "thua": 0
+ },
+ "tim_repo": "6/6",
+ "ms_moi_lan_hoi": 0.57,
+ "giay_dong_bo_lan_dau": 0.4,
+ "ung_dung": 88,
+ "quan_he_ung_dung": 176,
+ "repo": 91,
+ "quan_he_repo": 184
+}

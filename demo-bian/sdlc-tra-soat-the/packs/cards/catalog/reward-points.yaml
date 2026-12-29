@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: reward-points
+  description: "Tích điểm và số dư điểm thưởng của chủ thẻ (BIAN: Reward Points Account)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/reward-points.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "điểm thưởng, tích điểm, hoàn tiền thẻ"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: accounting-services
+  providesApis: ["reward-points-api"]
+  consumesApis: ["credit-card-api", "card-clearing-api"]

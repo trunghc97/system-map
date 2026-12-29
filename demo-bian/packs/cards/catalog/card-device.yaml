@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: card-device
+  description: "In, giao và kích hoạt thẻ vật lý, quản lý PIN (BIAN: Issued Device Administration)"
+  annotations:
+    system-map.local/remote: https://git.example.local/cards/card-device.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "in thẻ, giao thẻ, kích hoạt thẻ, PIN"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: cards-team
+  system: operational-services
+  providesApis: ["card-device-api"]
+  consumesApis: ["credit-card-api", "party/party-directory-api"]

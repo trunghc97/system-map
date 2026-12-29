@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payment-order
+  description: "Tiếp nhận, kiểm tra và định tuyến lệnh chuyển tiền (BIAN: Payment Order)"
+  annotations:
+    system-map.local/remote: https://git.example.local/payments/payment-order.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "lệnh chuyển tiền, chuyển khoản, định tuyến lệnh"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: payments-team
+  system: payments
+  providesApis: ["payment-order-api"]
+  consumesApis: ["payment-execution-api", "risk/fraud-evaluation-api", "deposits/current-account-api", "limit-service-api"]

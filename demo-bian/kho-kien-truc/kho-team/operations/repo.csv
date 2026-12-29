@@ -1,0 +1,5 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0083,document-services,https://git.example.local/operations/document-services.git,develop,service,mvn -q verify,"chứng từ, số hóa, OCR",,document-services-api,archive-services-api
+APP-0084,archive-services,https://git.example.local/operations/archive-services.git,develop,service,mvn -q verify,"lưu trữ hồ sơ, thời hạn lưu trữ",,archive-services-api,-
+APP-0085,central-cash,https://git.example.local/operations/central-cash.git,develop,service,mvn -q verify,"kho quỹ, tiền mặt, điều quỹ",,central-cash-api,finance/financial-accounting-api
+APP-0086,internal-account,https://git.example.local/operations/internal-account.git,develop,service,mvn -q verify,"tài khoản nội bộ, tài khoản trung gian",,internal-account-api,deposits/position-keeping-api; finance/financial-accounting-api

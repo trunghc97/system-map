@@ -1,0 +1,1368 @@
+### cards/credit-card
+diff --git a/openapi.yaml b/openapi.yaml
+index 1ddcb98..77aac6c 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -1,7 +1,100 @@
+ openapi: 3.0.3
+-info: {title: credit-card-api, version: 1.0.0}
++info: {title: credit-card-api, version: 1.1.0}
+ paths:
+   /credit-card/initiate:
+     post: {responses: {'200': {description: OK}}}
+   /credit-card/{id}/retrieve:
+     get: {responses: {'200': {description: OK}}}
++  /cards:
++    get:
++      summary: Danh sách thẻ của khách (thêm lockStatus, lockedAt)
++      parameters:
++        - {name: customerId, in: query, required: true, schema: {type: string}}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema:
++                type: array
++                items: {$ref: '#/components/schemas/Card'}
++  /cards/{cardId}:
++    get:
++      summary: Chi tiết thẻ (thêm lockStatus, lockedAt)
++      parameters:
++        - {name: cardId, in: path, required: true, schema: {type: string}}
++        - {name: customerId, in: query, required: true, schema: {type: string}}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema: {$ref: '#/components/schemas/Card'}
++        '400': {description: Thiếu customerId}
++        '403': {description: 'CARD-403 customerId không phải chủ thẻ'}
++        '404': {description: 'CARD-404'}
++  /cards/{cardId}/lock-status:
++    get:
++      summary: Đọc trạng thái khóa (nội bộ cho card-authorization, không cần customerId)
++      description: >
++        Đường đọc dành riêng cho card-authorization (nội bộ). BFF và app không dùng,
++        phải dùng GET /cards/{cardId}?customerId=... (bắt buộc customerId).
++        Lỗi: 404 CARD-404 nếu không có thẻ; không có mã lỗi nào khác.
++      parameters:
++        - {name: cardId, in: path, required: true, schema: {type: string}}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema:
++                type: object
++                properties:
++                  cardId: {type: string}
++                  lockStatus: {$ref: '#/components/schemas/LockStatus'}
++                  lockedAt: {type: string, format: date-time, nullable: true}
++        '404': {description: 'CARD-404'}
++    put:
++      summary: Khóa/mở khóa tạm thời (idempotent)
++      parameters:
++        - {name: cardId, in: path, required: true, schema: {type: string}}
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              type: object
++              required: [action, customerId, channel, requestId]
++              properties:
++                action: {type: string, enum: [LOCK, UNLOCK]}
++                customerId: {type: string}
++                channel: {type: string, enum: [MOBILE_APP]}
++                requestId: {type: string}
++      responses:
++        '200':
++          description: OK; changed=false khi đã ở trạng thái đích
++          content:
++            application/json:
++              schema:
++                type: object
++                properties:
++                  cardId: {type: string}
++                  lockStatus: {$ref: '#/components/schemas/LockStatus'}
++                  lockedAt: {type: string, format: date-time, nullable: true}
++                  changed: {type: boolean}
++        '400': {description: 'CARD-400 action không hợp lệ'}
++        '403': {description: 'CARD-403 customerId không phải chủ thẻ'}
++        '404': {description: 'CARD-404 không có thẻ'}
++        '409': {description: 'CARD-409 thẻ BANK_LOCKED'}
++        '422': {description: Không phải thẻ tín dụng cá nhân}
++components:
++  schemas:
++    LockStatus:
++      type: string
++      enum: [NONE, CUSTOMER_LOCKED, BANK_LOCKED]
++    Card:
++      type: object
++      properties:
++        cardId: {type: string}
++        lockStatus: {$ref: '#/components/schemas/LockStatus'}
++        lockedAt: {type: string, format: date-time, nullable: true}
+diff --git a/src/AuditLog.java b/src/AuditLog.java
+new file mode 100644
+index 0000000..2362951
+--- /dev/null
++++ b/src/AuditLog.java
+@@ -0,0 +1,5 @@
++import java.time.Instant;
++
++public interface AuditLog {
++    void record(Instant at, String customerId, String cardId, String channel, String action);
++}
+diff --git a/src/Card.java b/src/Card.java
+new file mode 100644
+index 0000000..8b073f7
+--- /dev/null
++++ b/src/Card.java
+@@ -0,0 +1,9 @@
++import java.time.Instant;
++
++/** lockedAt null khi chưa khóa. */
++public record Card(String cardId, String customerId, boolean personalCredit,
++                   LockStatus lockStatus, Instant lockedAt) {
++    public Card withLock(LockStatus status, Instant at) {
++        return new Card(cardId, customerId, personalCredit, status, at);
++    }
++}
+diff --git a/src/CardException.java b/src/CardException.java
+new file mode 100644
+index 0000000..4d85f65
+--- /dev/null
++++ b/src/CardException.java
+@@ -0,0 +1,11 @@
++/** httpStatus + code theo hợp đồng: CARD-403, CARD-409, CARD-404, 422. */
++public class CardException extends RuntimeException {
++    public final int httpStatus;
++    public final String code;
++
++    public CardException(int httpStatus, String code, String message) {
++        super(message);
++        this.httpStatus = httpStatus;
++        this.code = code;
++    }
++}
+diff --git a/src/CardLockService.java b/src/CardLockService.java
+new file mode 100644
+index 0000000..6f25b71
+--- /dev/null
++++ b/src/CardLockService.java
+@@ -0,0 +1,76 @@
++import java.time.Clock;
++import java.time.Instant;
++import java.util.List;
++
++/** Nghiệp vụ khóa/mở khóa tạm thời và đọc thẻ (kèm lockStatus). */
++public class CardLockService {
++    public record LockResult(String cardId, LockStatus lockStatus, Instant lockedAt, boolean changed) {}
++
++    private final CardRepository repo;
++    private final AuditLog audit;
++    private final Clock clock;
++
++    public CardLockService(CardRepository repo, AuditLog audit, Clock clock) {
++        this.repo = repo;
++        this.audit = audit;
++        this.clock = clock;
++    }
++
++    public record LockInfo(String cardId, LockStatus lockStatus, Instant lockedAt) {}
++
++    /** GET /cards/{cardId}?customerId=... ; 403 CARD-403 nếu không phải chủ thẻ. */
++    public Card getCard(String cardId, String customerId) {
++        Card card = findCard(cardId);
++        checkOwner(card, customerId);
++        return card;
++    }
++
++    /** GET /cards/{cardId}/lock-status: đường đọc nội bộ cho card-authorization, không cần customerId. */
++    public LockInfo getLockStatus(String cardId) {
++        Card card = findCard(cardId);
++        return new LockInfo(cardId, card.lockStatus(), card.lockedAt());
++    }
++
++    private Card findCard(String cardId) {
++        return repo.findById(cardId).orElseThrow(CardLockService::notFound);
++    }
++
++    private static void checkOwner(Card card, String customerId) {
++        if (!card.customerId().equals(customerId)) {
++            throw new CardException(403, "CARD-403", "Thẻ không thuộc khách hàng");
++        }
++    }
++
++    /** Danh sách thẻ của khách, có lockStatus. */
++    public List<Card> listCards(String customerId) {
++        return repo.findByCustomer(customerId);
++    }
++
++    /** PUT /cards/{cardId}/lock-status; action = LOCK | UNLOCK. */
++    public LockResult changeLock(String cardId, String action, String customerId, String channel) {
++        if (!"LOCK".equals(action) && !"UNLOCK".equals(action)) {
++            throw new CardException(400, "CARD-400", "action phải là LOCK hoặc UNLOCK");
++        }
++        Card card = findCard(cardId);
++        checkOwner(card, customerId);
++        if (!card.personalCredit()) {
++            throw new CardException(422, "422", "Không phải thẻ tín dụng cá nhân");
++        }
++        if (card.lockStatus() == LockStatus.BANK_LOCKED) {
++            throw new CardException(409, "CARD-409", "Thẻ bị ngân hàng khóa");
++        }
++        LockStatus target = "LOCK".equals(action) ? LockStatus.CUSTOMER_LOCKED : LockStatus.NONE;
++        if (card.lockStatus() == target) {
++            return new LockResult(cardId, card.lockStatus(), card.lockedAt(), false);
++        }
++        Instant now = clock.instant();
++        Card updated = card.withLock(target, target == LockStatus.NONE ? null : now);
++        repo.save(updated);
++        audit.record(now, customerId, cardId, channel, action);
++        return new LockResult(cardId, updated.lockStatus(), updated.lockedAt(), true);
++    }
++
++    private static CardException notFound() {
++        return new CardException(404, "CARD-404", "Không có thẻ");
++    }
++}
+diff --git a/src/CardLockServiceTest.java b/src/CardLockServiceTest.java
+new file mode 100644
+index 0000000..c0881cd
+--- /dev/null
++++ b/src/CardLockServiceTest.java
+@@ -0,0 +1,191 @@
++import java.time.Clock;
++import java.time.Instant;
++import java.time.ZoneOffset;
++import java.util.*;
++
++public class CardLockServiceTest {
++    static class MemRepo implements CardRepository {
++        final Map<String, Card> m = new HashMap<>();
++        int saves = 0;
++        public Optional<Card> findById(String id) { return Optional.ofNullable(m.get(id)); }
++        public List<Card> findByCustomer(String c) {
++            List<Card> r = new ArrayList<>();
++            for (Card x : m.values()) if (x.customerId().equals(c)) r.add(x);
++            return r;
++        }
++        public void save(Card c) { saves++; m.put(c.cardId(), c); }
++    }
++
++    record Entry(Instant at, String customer, String card, String channel, String action) {}
++
++    static class MemAudit implements AuditLog {
++        final List<Entry> list = new ArrayList<>();
++        public void record(Instant at, String c, String card, String ch, String a) {
++            list.add(new Entry(at, c, card, ch, a));
++        }
++    }
++
++    static final Instant T = Instant.parse("2026-01-01T10:00:00Z");
++    static MemRepo repo;
++    static MemAudit audit;
++    static CardLockService svc;
++
++    static void setup() {
++        repo = new MemRepo();
++        audit = new MemAudit();
++        svc = new CardLockService(repo, audit, Clock.fixed(T, ZoneOffset.UTC));
++        repo.m.put("C1", new Card("C1", "U1", true, LockStatus.NONE, null));
++        repo.m.put("C2", new Card("C2", "U1", true, LockStatus.CUSTOMER_LOCKED, T.minusSeconds(60)));
++        repo.m.put("C3", new Card("C3", "U1", true, LockStatus.BANK_LOCKED, T.minusSeconds(600)));
++        repo.m.put("C4", new Card("C4", "U1", false, LockStatus.NONE, null));
++        repo.m.put("C5", new Card("C5", "U2", true, LockStatus.NONE, null));
++    }
++
++    static void check(boolean cond, String msg) {
++        if (!cond) throw new AssertionError(msg);
++    }
++
++    static void expectError(int status, String code, Runnable r, String name) {
++        try {
++            r.run();
++        } catch (CardException e) {
++            check(e.httpStatus == status && e.code.equals(code),
++                    name + ": mong " + status + " " + code + " nhưng được " + e.httpStatus + " " + e.code);
++            return;
++        }
++        throw new AssertionError(name + ": mong lỗi " + code + " nhưng không có lỗi");
++    }
++
++    public static void main(String[] args) {
++        setup();
++        var r = svc.changeLock("C1", "LOCK", "U1", "MOBILE_APP");
++        check(r.changed() && r.lockStatus() == LockStatus.CUSTOMER_LOCKED, "khóa thẻ hoạt động");
++        check(T.equals(r.lockedAt()), "lockedAt = thời điểm khóa");
++        check(svc.getCard("C1", "U1").lockStatus() == LockStatus.CUSTOMER_LOCKED, "đọc sau ghi nhất quán");
++        System.out.println("PASS khóa thẻ hoạt động, đọc sau ghi thấy CUSTOMER_LOCKED");
++
++        setup();
++        r = svc.changeLock("C2", "UNLOCK", "U1", "MOBILE_APP");
++        check(r.changed() && r.lockStatus() == LockStatus.NONE, "mở khóa");
++        check(svc.getCard("C2", "U1").lockStatus() == LockStatus.NONE, "mở khóa được lưu");
++        System.out.println("PASS mở khóa thẻ đang CUSTOMER_LOCKED về NONE");
++
++        setup();
++        r = svc.changeLock("C2", "LOCK", "U1", "MOBILE_APP");
++        check(!r.changed() && r.lockStatus() == LockStatus.CUSTOMER_LOCKED, "LOCK idempotent");
++        check(repo.saves == 0 && audit.list.isEmpty(), "LOCK lặp không lưu, không audit");
++        r = svc.changeLock("C1", "UNLOCK", "U1", "MOBILE_APP");
++        check(!r.changed() && r.lockStatus() == LockStatus.NONE, "UNLOCK idempotent");
++        check(repo.saves == 0 && audit.list.isEmpty(), "UNLOCK lặp không lưu, không audit");
++        System.out.println("PASS idempotent: changed=false, không đổi trạng thái, không audit");
++
++        setup();
++        expectError(403, "CARD-403", () -> svc.changeLock("C5", "LOCK", "U1", "MOBILE_APP"), "khóa thẻ người khác");
++        expectError(403, "CARD-403", () -> svc.changeLock("C2", "UNLOCK", "U9", "MOBILE_APP"), "mở khóa thẻ người khác");
++        check(repo.m.get("C5").lockStatus() == LockStatus.NONE, "thẻ người khác không đổi");
++        check(repo.m.get("C2").lockStatus() == LockStatus.CUSTOMER_LOCKED, "thẻ khóa không bị người khác mở");
++        check(audit.list.isEmpty(), "bị từ chối không audit");
++        System.out.println("PASS từ chối CARD-403 khi không phải chủ thẻ");
++
++        setup();
++        expectError(409, "CARD-409", () -> svc.changeLock("C3", "UNLOCK", "U1", "MOBILE_APP"), "mở BANK_LOCKED");
++        expectError(409, "CARD-409", () -> svc.changeLock("C3", "LOCK", "U1", "MOBILE_APP"), "khóa BANK_LOCKED");
++        check(repo.m.get("C3").lockStatus() == LockStatus.BANK_LOCKED, "BANK_LOCKED giữ nguyên");
++        check(audit.list.isEmpty(), "409 không audit");
++        System.out.println("PASS BANK_LOCKED trả CARD-409, giữ nguyên");
++
++        setup();
++        expectError(404, "CARD-404", () -> svc.changeLock("NOPE", "LOCK", "U1", "MOBILE_APP"), "thẻ không tồn tại");
++        expectError(404, "CARD-404", () -> svc.getCard("NOPE", "U1"),"getCard không tồn tại");
++        System.out.println("PASS thẻ không tồn tại trả CARD-404");
++
++        setup();
++        try {
++            svc.changeLock("C4", "LOCK", "U1", "MOBILE_APP");
++            throw new AssertionError("thẻ không phải tín dụng cá nhân: mong lỗi 422");
++        } catch (CardException ex) {
++            // Thiết kế chỉ ghi "422", chưa chốt mã CARD-422 nên chỉ kiểm tra HTTP status.
++            check(ex.httpStatus == 422, "mong 422 nhưng được " + ex.httpStatus + " " + ex.code);
++            check(ex.code.equals("422"), "thiết kế quy định mã '422', code trả '" + ex.code + "'");
++        }
++        check(repo.m.get("C4").lockStatus() == LockStatus.NONE, "thẻ 422 không đổi");
++        System.out.println("PASS thẻ không phải tín dụng cá nhân trả 422");
++
++        setup();
++        svc.changeLock("C1", "LOCK", "U1", "MOBILE_APP");
++        svc.changeLock("C1", "UNLOCK", "U1", "MOBILE_APP");
++        check(audit.list.size() == 2, "mỗi lần đổi một dòng audit");
++        Entry e = audit.list.get(0);
++        check(e.at().equals(T) && e.customer().equals("U1") && e.card().equals("C1")
++                && e.channel().equals("MOBILE_APP") && e.action().equals("LOCK"), "audit LOCK đủ trường");
++        check(audit.list.get(1).action().equals("UNLOCK"), "audit UNLOCK");
++        System.out.println("PASS audit log ghi thời điểm, khách, thẻ, kênh, action");
++
++        setup();
++        r = svc.changeLock("C2", "UNLOCK", "U1", "MOBILE_APP");
++        check(r.lockedAt() == null && svc.getCard("C2", "U1").lockedAt() == null, "mở khóa xóa lockedAt");
++        System.out.println("PASS mở khóa xóa lockedAt");
++
++        setup();
++        expectError(400, "CARD-400", () -> svc.changeLock("C1", "FREEZE", "U1", "MOBILE_APP"), "action sai");
++        expectError(400, "CARD-400", () -> svc.changeLock("C1", null, "U1", "MOBILE_APP"), "action null");
++        check(repo.saves == 0, "action sai không lưu");
++        System.out.println("PASS action không hợp lệ bị từ chối");
++
++        setup();
++        List<Card> list = svc.listCards("U1");
++        check(list.size() == 4, "danh sách thẻ của U1");
++        for (Card c : list) check(c.customerId().equals("U1"), "chỉ thẻ của khách");
++        boolean hasLocked = list.stream().anyMatch(c -> c.lockStatus() == LockStatus.CUSTOMER_LOCKED);
++        check(hasLocked, "danh sách có lockStatus");
++        check(svc.listCards("U2").size() == 1, "U2 chỉ thấy thẻ mình");
++        System.out.println("PASS danh sách thẻ trả lockStatus và chỉ thẻ của khách");
++
++        setup();
++        svc.changeLock("C1", "LOCK", "U1", "MOBILE_APP");
++        check(svc.getCard("C1", "U1").lockStatus() == LockStatus.CUSTOMER_LOCKED, "GET thấy khóa ngay");
++        svc.changeLock("C1", "UNLOCK", "U1", "MOBILE_APP");
++        check(svc.getCard("C1", "U1").lockStatus() == LockStatus.NONE, "GET thấy mở khóa ngay");
++        System.out.println("PASS GET /cards/{id} phản ánh ngay sau khóa/mở khóa");
++
++        setup();
++        r = svc.changeLock("C2", "LOCK", "U1", "MOBILE_APP");
++        check(!r.changed() && T.minusSeconds(60).equals(r.lockedAt()), "LOCK lặp giữ nguyên lockedAt gốc");
++        check(T.minusSeconds(60).equals(svc.getCard("C2", "U1").lockedAt()), "lockedAt gốc không bị ghi đè");
++        System.out.println("PASS LOCK lặp không ghi đè lockedAt");
++
++        setup();
++        expectError(403, "CARD-403", () -> svc.changeLock("C3", "UNLOCK", "U2", "MOBILE_APP"), "người lạ mở thẻ BANK_LOCKED");
++        expectError(403, "CARD-403", () -> svc.changeLock("C4", "LOCK", "U2", "MOBILE_APP"), "người lạ khóa thẻ không phải tín dụng cá nhân");
++        check(repo.saves == 0 && audit.list.isEmpty(), "người lạ không gây thay đổi/audit");
++        System.out.println("PASS kiểm tra chủ thẻ trước 409/422, không lộ trạng thái thẻ người khác");
++
++        setup();
++        check(svc.getCard("C3", "U1").lockStatus() == LockStatus.BANK_LOCKED, "GET thấy BANK_LOCKED");
++        check(svc.getCard("C3", "U1").lockedAt() != null, "BANK_LOCKED có lockedAt");
++        System.out.println("PASS GET trả BANK_LOCKED để app phân biệt với khách tự khóa");
++
++        setup();
++        svc.changeLock("C1", "LOCK", "U1", "MOBILE_APP");
++        svc.changeLock("C1", "LOCK", "U1", "MOBILE_APP");
++        svc.changeLock("C1", "UNLOCK", "U1", "MOBILE_APP");
++        svc.changeLock("C1", "UNLOCK", "U1", "MOBILE_APP");
++        check(audit.list.size() == 2 && repo.saves == 2, "chỉ lần đổi thật mới audit/lưu");
++        System.out.println("PASS chuỗi LOCK,LOCK,UNLOCK,UNLOCK chỉ ghi 2 audit");
++
++        setup();
++        expectError(403, "CARD-403", () -> svc.getCard("C5", "U1"), "GET thẻ người khác");
++        System.out.println("PASS GET thẻ của người khác trả CARD-403");
++
++        setup();
++        var li = svc.getLockStatus("C2");
++        check(li.cardId().equals("C2") && li.lockStatus() == LockStatus.CUSTOMER_LOCKED
++                && T.minusSeconds(60).equals(li.lockedAt()), "lock-status của thẻ khóa");
++        check(svc.getLockStatus("C1").lockStatus() == LockStatus.NONE, "lock-status thẻ thường");
++        check(svc.getLockStatus("C3").lockStatus() == LockStatus.BANK_LOCKED, "lock-status BANK_LOCKED");
++        svc.changeLock("C1", "LOCK", "U1", "MOBILE_APP");
++        check(svc.getLockStatus("C1").lockStatus() == LockStatus.CUSTOMER_LOCKED, "lock-status thấy khóa ngay");
++        expectError(404, "CARD-404", () -> svc.getLockStatus("NOPE"), "lock-status thẻ không tồn tại");
++        System.out.println("PASS đường đọc nội bộ lock-status cho card-authorization");
++    }
++}
+diff --git a/src/CardRepository.java b/src/CardRepository.java
+new file mode 100644
+index 0000000..98d3af4
+--- /dev/null
++++ b/src/CardRepository.java
+@@ -0,0 +1,8 @@
++import java.util.List;
++import java.util.Optional;
++
++public interface CardRepository {
++    Optional<Card> findById(String cardId);
++    List<Card> findByCustomer(String customerId);
++    void save(Card card);
++}
+diff --git a/src/LockStatus.java b/src/LockStatus.java
+new file mode 100644
+index 0000000..b68a222
+--- /dev/null
++++ b/src/LockStatus.java
+@@ -0,0 +1 @@
++public enum LockStatus { NONE, CUSTOMER_LOCKED, BANK_LOCKED }
+
+### cards/card-authorization
+diff --git a/openapi.yaml b/openapi.yaml
+index 5a6d0b6..e2a3003 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -2,6 +2,35 @@ openapi: 3.0.3
+ info: {title: card-authorization-api, version: 1.0.0}
+ paths:
+   /card-authorization/initiate:
+-    post: {responses: {'200': {description: OK}}}
++    post:
++      description: |
++        Nếu lockStatus của thẻ (đọc từ credit-card) khác NONE thì từ chối ngay
++        với CARD-423, trước kiểm tra hạn mức và fraud, cho mọi kênh POS/ONLINE/ATM.
++        Trạng thái khóa đọc qua credit-card-api `GET /cards/{cardId}/lock-status`
++        (đường nội bộ, chỉ có cardId, không gửi customerId; phản hồi
++        {cardId, lockStatus, lockedAt}). Mỗi giao dịch gọi credit-card đúng một lần.
++        Nếu credit-card trả 404 CARD-404 thì coi như thẻ không tồn tại và từ chối với CARD-404.
++      responses:
++        '200':
++          description: Kết quả cấp phép
++          content:
++            application/json:
++              schema:
++                $ref: '#/components/schemas/Decision'
++              examples:
++                locked:
++                  value: {decision: DECLINED, code: CARD-423}
+   /card-authorization/{id}/retrieve:
+     get: {responses: {'200': {description: OK}}}
++components:
++  schemas:
++    Decision:
++      type: object
++      properties:
++        decision: {type: string, enum: [APPROVED, DECLINED]}
++        code:
++          type: string
++          nullable: true
++          description: |
++            Danh mục mã lỗi: CARD-423 = thẻ đang bị khóa (CUSTOMER_LOCKED hoặc BANK_LOCKED).
++            Thông điệp hiển thị do nghiệp vụ chốt.
+diff --git a/src/AuthorizationService.java b/src/AuthorizationService.java
+new file mode 100644
+index 0000000..35d7e5a
+--- /dev/null
++++ b/src/AuthorizationService.java
+@@ -0,0 +1,59 @@
++/** Cấp phép giao dịch thẻ. Khóa thẻ (CARD-423) được kiểm tra trước hạn mức và fraud. */
++public class AuthorizationService {
++
++    public static final String CARD_LOCKED = "CARD-423";
++
++    public enum Channel { POS, ONLINE, ATM }
++
++    public enum LockStatus { NONE, CUSTOMER_LOCKED, BANK_LOCKED }
++
++    public record Card(String cardId, LockStatus lockStatus) {}
++
++    public record Request(String cardId, Channel channel, long amount) {}
++
++    public record Decision(String decision, String code) {}
++
++    /** Thẻ không tồn tại (credit-card trả 404 CARD-404). */
++    public static class CardNotFoundException extends RuntimeException {
++        public CardNotFoundException(String cardId) { super("CARD-404 " + cardId); }
++    }
++
++    /** Gọi credit-card: GET /cards/{cardId}/lock-status (nội bộ, không có customerId). Ném CardNotFoundException nếu 404. */
++    public interface CreditCardClient { Card getCard(String cardId); }
++
++    /** Gọi limit-service. */
++    public interface LimitChecker { boolean withinLimit(Card card, Request request); }
++
++    /** Gọi fraud-evaluation. */
++    public interface FraudChecker { boolean isFraud(Card card, Request request); }
++
++    private final CreditCardClient creditCard;
++    private final LimitChecker limit;
++    private final FraudChecker fraud;
++
++    public AuthorizationService(CreditCardClient creditCard, LimitChecker limit, FraudChecker fraud) {
++        this.creditCard = creditCard;
++        this.limit = limit;
++        this.fraud = fraud;
++    }
++
++    public Decision authorize(Request req) {
++        Card card;
++        try {
++            card = creditCard.getCard(req.cardId()); // đúng một lần gọi credit-card mỗi giao dịch
++        } catch (CardNotFoundException e) {
++            return new Decision("DECLINED", "CARD-404");
++        }
++        // Khóa thẻ: từ chối ngay, không gọi limit/fraud, áp dụng mọi kênh.
++        if (card.lockStatus() != LockStatus.NONE) {
++            return new Decision("DECLINED", CARD_LOCKED);
++        }
++        if (!limit.withinLimit(card, req)) {
++            return new Decision("DECLINED", "LIMIT-EXCEEDED");
++        }
++        if (fraud.isFraud(card, req)) {
++            return new Decision("DECLINED", "FRAUD-SUSPECTED");
++        }
++        return new Decision("APPROVED", null);
++    }
++}
+diff --git a/src/AuthorizationServiceTest.java b/src/AuthorizationServiceTest.java
+new file mode 100644
+index 0000000..dd4096f
+--- /dev/null
++++ b/src/AuthorizationServiceTest.java
+@@ -0,0 +1,120 @@
++import java.util.concurrent.atomic.AtomicInteger;
++
++public class AuthorizationServiceTest {
++
++    static void check(boolean cond, String msg) {
++        if (!cond) throw new AssertionError(msg);
++    }
++
++    static AtomicInteger limitCalls = new AtomicInteger();
++    static AtomicInteger fraudCalls = new AtomicInteger();
++
++    static AuthorizationService svc(AuthorizationService.LockStatus[] state, boolean withinLimit, boolean fraud) {
++        return new AuthorizationService(
++            id -> new AuthorizationService.Card(id, state[0]),
++            (c, r) -> { limitCalls.incrementAndGet(); return withinLimit; },
++            (c, r) -> { fraudCalls.incrementAndGet(); return fraud; });
++    }
++
++    static AuthorizationService.Request req(AuthorizationService.Channel ch) {
++        return new AuthorizationService.Request("C1", ch, 100);
++    }
++
++    public static void main(String[] args) {
++        var S = AuthorizationService.LockStatus.values();
++        var NONE = AuthorizationService.LockStatus.NONE;
++        var CL = AuthorizationService.LockStatus.CUSTOMER_LOCKED;
++        var BL = AuthorizationService.LockStatus.BANK_LOCKED;
++
++        // Thẻ khóa: mọi kênh bị từ chối CARD-423
++        for (var ch : AuthorizationService.Channel.values()) {
++            var st = new AuthorizationService.LockStatus[]{CL};
++            var d = svc(st, true, false).authorize(req(ch));
++            check("DECLINED".equals(d.decision()) && "CARD-423".equals(d.code()), "khoa " + ch);
++            System.out.println("PASS thẻ khóa bị từ chối CARD-423 kênh " + ch);
++        }
++
++        // BANK_LOCKED cũng bị từ chối
++        var st = new AuthorizationService.LockStatus[]{BL};
++        var d = svc(st, true, false).authorize(req(AuthorizationService.Channel.POS));
++        check("CARD-423".equals(d.code()), "bank locked");
++        System.out.println("PASS BANK_LOCKED bị từ chối CARD-423");
++
++        // Không phụ thuộc hạn mức/fraud
++        for (boolean lim : new boolean[]{true, false}) {
++            for (boolean fr : new boolean[]{true, false}) {
++                st = new AuthorizationService.LockStatus[]{CL};
++                d = svc(st, lim, fr).authorize(req(AuthorizationService.Channel.ONLINE));
++                check("DECLINED".equals(d.decision()) && "CARD-423".equals(d.code()),
++                    "lim=" + lim + " fraud=" + fr);
++                System.out.println("PASS khóa luôn CARD-423 (hạn mức đủ=" + lim + ", fraud=" + fr + ")");
++            }
++        }
++
++        // Không gọi limit/fraud khi khóa
++        limitCalls.set(0); fraudCalls.set(0);
++        st = new AuthorizationService.LockStatus[]{CL};
++        svc(st, true, true).authorize(req(AuthorizationService.Channel.ATM));
++        check(limitCalls.get() == 0 && fraudCalls.get() == 0, "khong goi limit/fraud");
++        System.out.println("PASS không gọi limit/fraud khi thẻ khóa");
++
++        // Mở khóa: theo luồng bình thường
++        st = new AuthorizationService.LockStatus[]{CL};
++        var s = svc(st, true, false);
++        check("CARD-423".equals(s.authorize(req(AuthorizationService.Channel.POS)).code()), "truoc mo khoa");
++        st[0] = NONE;
++        d = s.authorize(req(AuthorizationService.Channel.POS));
++        check("APPROVED".equals(d.decision()) && d.code() == null, "sau mo khoa");
++        System.out.println("PASS mở khóa xong giao dịch được duyệt");
++
++        st[0] = NONE;
++        d = svc(st, false, false).authorize(req(AuthorizationService.Channel.POS));
++        check("DECLINED".equals(d.decision()) && "LIMIT-EXCEEDED".equals(d.code()), "limit");
++        System.out.println("PASS thẻ không khóa vượt hạn mức -> LIMIT-EXCEEDED");
++
++        d = svc(st, true, true).authorize(req(AuthorizationService.Channel.ONLINE));
++        check("DECLINED".equals(d.decision()) && "FRAUD-SUSPECTED".equals(d.code()), "fraud");
++        System.out.println("PASS thẻ không khóa nghi gian lận -> FRAUD-SUSPECTED");
++
++        // Giao dịch đã cấp phép trước khóa: kết quả cũ không bị đổi bởi khóa sau đó
++        st[0] = NONE;
++        s = svc(st, true, false);
++        var before = s.authorize(req(AuthorizationService.Channel.POS));
++        st[0] = CL;
++        check("APPROVED".equals(before.decision()), "truoc khoa");
++        check("CARD-423".equals(s.authorize(req(AuthorizationService.Channel.POS)).code()), "sau khoa");
++        check("APPROVED".equals(before.decision()), "quyet dinh cu giu nguyen");
++        System.out.println("PASS giao dịch cấp phép trước khóa giữ nguyên, giao dịch mới sau khóa bị từ chối");
++
++        // Thẻ không khóa: mọi kênh được duyệt theo luồng bình thường
++        for (var ch : AuthorizationService.Channel.values()) {
++            st = new AuthorizationService.LockStatus[]{NONE};
++            d = svc(st, true, false).authorize(req(ch));
++            check("APPROVED".equals(d.decision()) && d.code() == null, "approve " + ch);
++            System.out.println("PASS thẻ không khóa được duyệt kênh " + ch);
++        }
++
++        // Kiểm tra khóa không thêm lời gọi mạng: chỉ đọc thẻ đúng 1 lần
++        for (var lockSt : AuthorizationService.LockStatus.values()) {
++            var cardCalls = new AtomicInteger();
++            var service = new AuthorizationService(
++                id -> { cardCalls.incrementAndGet(); return new AuthorizationService.Card(id, lockSt); },
++                (c, r) -> true, (c, r) -> false);
++            service.authorize(req(AuthorizationService.Channel.POS));
++            check(cardCalls.get() == 1, "so lan doc the " + lockSt);
++        }
++        System.out.println("PASS mỗi giao dịch chỉ đọc thẻ một lần (không thêm lời gọi mạng)");
++
++        // Thời gian xử lý bước kiểm tra khóa (stub) rất nhỏ so với ngưỡng 800 ms
++        st = new AuthorizationService.LockStatus[]{CL};
++        var fast = svc(st, true, false);
++        long t0 = System.nanoTime();
++        for (int i = 0; i < 1000; i++) fast.authorize(req(AuthorizationService.Channel.POS));
++        long avgMs = (System.nanoTime() - t0) / 1_000_000 / 1000;
++        check(avgMs < 800, "thoi gian cap phep " + avgMs);
++        System.out.println("PASS thời gian từ chối thẻ khóa dưới 800 ms");
++
++        check("CARD-423".equals(AuthorizationService.CARD_LOCKED), "hang so");
++        System.out.println("PASS mã CARD-423 được đăng ký");
++    }
++}
+diff --git a/src/HttpCreditCardClient.java b/src/HttpCreditCardClient.java
+new file mode 100644
+index 0000000..f2bf75f
+--- /dev/null
++++ b/src/HttpCreditCardClient.java
+@@ -0,0 +1,38 @@
++import java.io.IOException;
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++import java.time.Duration;
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++
++/** Gọi credit-card-api: GET {baseUrl}/cards/{cardId}/lock-status. Không gửi customerId. */
++public class HttpCreditCardClient implements AuthorizationService.CreditCardClient {
++
++    private static final Pattern LOCK_STATUS = Pattern.compile("\"lockStatus\"\\s*:\\s*\"([A-Z_]+)\"");
++
++    private final HttpClient http = HttpClient.newHttpClient();
++    private final String baseUrl;
++
++    public HttpCreditCardClient(String baseUrl) { this.baseUrl = baseUrl; }
++
++    @Override
++    public AuthorizationService.Card getCard(String cardId) {
++        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + "/cards/" + cardId + "/lock-status"))
++            .timeout(Duration.ofMillis(500)).GET().build();
++        try {
++            HttpResponse<String> res = http.send(request, HttpResponse.BodyHandlers.ofString());
++            if (res.statusCode() == 404) throw new AuthorizationService.CardNotFoundException(cardId);
++            if (res.statusCode() != 200) throw new IllegalStateException("credit-card trả " + res.statusCode());
++            Matcher m = LOCK_STATUS.matcher(res.body());
++            if (!m.find()) throw new IllegalStateException("thiếu lockStatus trong phản hồi");
++            return new AuthorizationService.Card(cardId, AuthorizationService.LockStatus.valueOf(m.group(1)));
++        } catch (IOException e) {
++            throw new IllegalStateException("không gọi được credit-card", e);
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++            throw new IllegalStateException("bị ngắt khi gọi credit-card", e);
++        }
++    }
++}
+diff --git a/src/HttpCreditCardClientTest.java b/src/HttpCreditCardClientTest.java
+new file mode 100644
+index 0000000..3abeab2
+--- /dev/null
++++ b/src/HttpCreditCardClientTest.java
+@@ -0,0 +1,87 @@
++import com.sun.net.httpserver.HttpServer;
++import java.net.InetSocketAddress;
++import java.nio.charset.StandardCharsets;
++import java.util.concurrent.CopyOnWriteArrayList;
++
++public class HttpCreditCardClientTest {
++
++    static void check(boolean cond, String msg) {
++        if (!cond) throw new AssertionError(msg);
++    }
++
++    public static void main(String[] args) throws Exception {
++        var requests = new CopyOnWriteArrayList<String>();
++        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
++        server.createContext("/cards/", ex -> {
++            String path = ex.getRequestURI().getPath();
++            String query = ex.getRequestURI().getRawQuery();
++            requests.add(ex.getRequestMethod() + " " + path + (query == null ? "" : "?" + query));
++            int code = 200;
++            String body;
++            if (path.equals("/cards/NOPE/lock-status")) {
++                code = 404; body = "{\"code\":\"CARD-404\"}";
++            } else if (path.equals("/cards/ERR/lock-status")) {
++                code = 500; body = "{}";
++            } else if (path.equals("/cards/BAD/lock-status")) {
++                body = "{\"cardId\":\"BAD\"}";
++            } else if (path.equals("/cards/CL/lock-status")) {
++                body = "{\"cardId\":\"CL\",\"lockStatus\":\"CUSTOMER_LOCKED\",\"lockedAt\":\"2026-01-01T00:00:00Z\"}";
++            } else if (path.equals("/cards/BL/lock-status")) {
++                body = "{\"cardId\":\"BL\",\"lockStatus\":\"BANK_LOCKED\",\"lockedAt\":null}";
++            } else {
++                body = "{\"cardId\":\"OK\",\"lockStatus\":\"NONE\",\"lockedAt\":null}";
++            }
++            byte[] b = body.getBytes(StandardCharsets.UTF_8);
++            ex.getResponseHeaders().add("Content-Type", "application/json");
++            ex.sendResponseHeaders(code, b.length);
++            ex.getResponseBody().write(b);
++            ex.close();
++        });
++        server.start();
++        try {
++            var client = new HttpCreditCardClient("http://127.0.0.1:" + server.getAddress().getPort());
++
++            var c = client.getCard("OK");
++            check(c.lockStatus() == AuthorizationService.LockStatus.NONE && "OK".equals(c.cardId()), "none");
++            System.out.println("PASS đọc lockStatus NONE");
++
++            check(client.getCard("CL").lockStatus() == AuthorizationService.LockStatus.CUSTOMER_LOCKED, "cl");
++            System.out.println("PASS đọc lockStatus CUSTOMER_LOCKED");
++
++            check(client.getCard("BL").lockStatus() == AuthorizationService.LockStatus.BANK_LOCKED, "bl");
++            System.out.println("PASS đọc lockStatus BANK_LOCKED");
++
++            check(requests.stream().allMatch(r -> r.startsWith("GET /cards/") && r.contains("/lock-status")
++                && !r.contains("?") && !r.contains("customerId")), "request " + requests);
++            System.out.println("PASS gọi GET /cards/{cardId}/lock-status, không gửi customerId");
++
++            boolean notFound = false;
++            try { client.getCard("NOPE"); } catch (AuthorizationService.CardNotFoundException e) { notFound = true; }
++            check(notFound, "404");
++            System.out.println("PASS 404 -> CardNotFoundException");
++
++            // 404 từ credit-card -> DECLINED CARD-404 qua service
++            var svc = new AuthorizationService(client, (x, r) -> true, (x, r) -> false);
++            var d = svc.authorize(new AuthorizationService.Request("NOPE", AuthorizationService.Channel.POS, 1));
++            check("DECLINED".equals(d.decision()) && "CARD-404".equals(d.code()), "service 404");
++            System.out.println("PASS thẻ không tồn tại -> DECLINED CARD-404");
++
++            // Thẻ khóa qua client thật -> CARD-423
++            d = svc.authorize(new AuthorizationService.Request("CL", AuthorizationService.Channel.ATM, 1));
++            check("DECLINED".equals(d.decision()) && "CARD-423".equals(d.code()), "service locked");
++            System.out.println("PASS thẻ khóa qua HTTP -> DECLINED CARD-423");
++
++            boolean threw = false;
++            try { client.getCard("ERR"); } catch (IllegalStateException e) { threw = true; }
++            check(threw, "500");
++            System.out.println("PASS lỗi 500 không bị coi là thẻ không khóa");
++
++            threw = false;
++            try { client.getCard("BAD"); } catch (IllegalStateException e) { threw = true; }
++            check(threw, "thieu lockStatus");
++            System.out.println("PASS phản hồi thiếu lockStatus bị báo lỗi, không mặc định NONE");
++        } finally {
++            server.stop(0);
++        }
++    }
++}
+
+### channels/retail-bff
+diff --git a/openapi.yaml b/openapi.yaml
+index 0b23431..5536de5 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -1,7 +1,109 @@
+ openapi: 3.0.3
+-info: {title: retail-bff-api, version: 1.0.0}
++info: {title: retail-bff-api, version: 1.1.0}
+ paths:
+   /retail-bff/initiate:
+     post: {responses: {'200': {description: OK}}}
+   /retail-bff/{id}/retrieve:
+     get: {responses: {'200': {description: OK}}}
++  /retail/cards:
++    get:
++      summary: Danh sach the (kem lockStatus, lockedAt)
++      parameters:
++        - {name: Authorization, in: header, required: true, schema: {type: string}}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema:
++                type: array
++                items: {$ref: '#/components/schemas/Card'}
++        '401': {$ref: '#/components/responses/Error'}
++  /retail/cards/{cardId}:
++    get:
++      summary: Chi tiet the (kem lockStatus, lockedAt)
++      parameters:
++        - {name: cardId, in: path, required: true, schema: {type: string}}
++        - {name: Authorization, in: header, required: true, schema: {type: string}}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema: {$ref: '#/components/schemas/Card'}
++        '401': {$ref: '#/components/responses/Error'}
++        '403': {$ref: '#/components/responses/Error'}
++        '404': {$ref: '#/components/responses/Error'}
++  /retail/cards/{cardId}/lock:
++    post:
++      summary: Khoa tam thoi the tin dung
++      parameters:
++        - {name: cardId, in: path, required: true, schema: {type: string}}
++        - {name: Authorization, in: header, required: true, schema: {type: string}}
++        - {name: Idempotency-Key, in: header, required: true, schema: {type: string}}
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema: {$ref: '#/components/schemas/LockRequest'}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema: {$ref: '#/components/schemas/LockResponse'}
++        '401': {$ref: '#/components/responses/Error'}
++        '403': {description: 'CARD-403 the khong thuoc khach; CARD-4031 xac thuc bo sung that bai/bi huy', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
++        '404': {$ref: '#/components/responses/Error'}
++        '409': {$ref: '#/components/responses/Error'}
++  /retail/cards/{cardId}/unlock:
++    post:
++      summary: Mo khoa the tin dung (CUSTOMER_LOCKED -> NONE)
++      parameters:
++        - {name: cardId, in: path, required: true, schema: {type: string}}
++        - {name: Authorization, in: header, required: true, schema: {type: string}}
++        - {name: Idempotency-Key, in: header, required: true, schema: {type: string}}
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema: {$ref: '#/components/schemas/LockRequest'}
++      responses:
++        '200':
++          description: OK
++          content:
++            application/json:
++              schema: {$ref: '#/components/schemas/LockResponse'}
++        '401': {$ref: '#/components/responses/Error'}
++        '403': {description: 'CARD-403 the khong thuoc khach; CARD-4031 xac thuc bo sung that bai/bi huy', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
++        '404': {$ref: '#/components/responses/Error'}
++        '409': {description: 'CARD-409 the BANK_LOCKED, lien he ngan hang', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
++components:
++  responses:
++    Error:
++      description: Loi (AUTH-401, CARD-403, CARD-404, CARD-409)
++      content:
++        application/json:
++          schema: {$ref: '#/components/schemas/Error'}
++  schemas:
++    LockRequest:
++      type: object
++      required: [authToken]
++      properties:
++        authToken: {type: string, description: Token xac thuc bo sung OTP/sinh trac tu party-authentication}
++    LockResponse:
++      type: object
++      properties:
++        cardId: {type: string}
++        lockStatus: {type: string, enum: [CUSTOMER_LOCKED, NONE]}
++        updatedAt: {type: string, format: date-time}
++    Card:
++      type: object
++      properties:
++        cardId: {type: string}
++        lockStatus: {type: string, enum: [NONE, CUSTOMER_LOCKED, BANK_LOCKED]}
++        lockedAt: {type: string, format: date-time, nullable: true}
++    Error:
++      type: object
++      properties:
++        code: {type: string}
+diff --git a/src/CardLockService.java b/src/CardLockService.java
+new file mode 100644
+index 0000000..48ad17c
+--- /dev/null
++++ b/src/CardLockService.java
+@@ -0,0 +1,110 @@
++import java.time.Instant;
++import java.util.List;
++
++/** Logic khoa/mo khoa the tin dung cho retail-bff. Cac loi goi ra ngoai tach qua interface. */
++public class CardLockService {
++
++    public enum Action { LOCK, UNLOCK }
++
++    /** Loi nghiep vu kem ma HTTP va ma loi tra ve app. */
++    public static class BffException extends RuntimeException {
++        public final int status;
++        public final String code;
++        public BffException(int status, String code) {
++            super(code);
++            this.status = status;
++            this.code = code;
++        }
++    }
++
++    /** Loi tu credit-card-api (status + code goc). */
++    public static class CardApiException extends RuntimeException {
++        public final int status;
++        public final String code;
++        public CardApiException(int status, String code) {
++            super(code);
++            this.status = status;
++            this.code = code;
++        }
++    }
++
++    public record LockResult(String cardId, String lockStatus, String lockedAt, boolean changed) {}
++    public record CardView(String cardId, String lockStatus, String lockedAt) {}
++    public record LockResponse(String cardId, String lockStatus, String updatedAt) {}
++
++    /** Phien dang nhap -> customerId (rong neu phien khong hop le). */
++    public interface SessionResolver {
++        String customerIdOf(String authorization);
++    }
++
++    /** party-authentication: xac thuc bo sung (OTP/sinh trac) bang authToken. */
++    public interface PartyAuthentication {
++        boolean verifyStepUp(String authorization, String customerId, String authToken);
++    }
++
++    /** credit-card-api. */
++    public interface CreditCardClient {
++        LockResult putLockStatus(String cardId, String action, String customerId, String channel, String requestId);
++        CardView getCard(String cardId, String customerId);
++        List<CardView> listCards(String customerId);
++    }
++
++    private final SessionResolver sessions;
++    private final PartyAuthentication auth;
++    private final CreditCardClient cards;
++
++    public CardLockService(SessionResolver sessions, PartyAuthentication auth, CreditCardClient cards) {
++        this.sessions = sessions;
++        this.auth = auth;
++        this.cards = cards;
++    }
++
++    /** POST /retail/cards/{cardId}/lock | /unlock */
++    public LockResponse changeLock(Action action, String cardId, String authorization,
++                                   String idempotencyKey, String authToken) {
++        String customerId = sessions.customerIdOf(authorization);
++        if (customerId == null || customerId.isBlank()) {
++            throw new BffException(401, "AUTH-401");
++        }
++        if (authToken == null || authToken.isBlank()
++                || !auth.verifyStepUp(authorization, customerId, authToken)) {
++            throw new BffException(403, "CARD-4031");
++        }
++        try {
++            LockResult r = cards.putLockStatus(cardId, action.name(), customerId, "MOBILE_APP", idempotencyKey);
++            String updatedAt = r.lockedAt() != null ? r.lockedAt() : Instant.now().toString();
++            return new LockResponse(r.cardId(), r.lockStatus(), updatedAt);
++        } catch (CardApiException e) {
++            throw mapError(e);
++        }
++    }
++
++    /** GET /retail/cards: da gom lockStatus, lockedAt tu credit-card. */
++    public List<CardView> listCards(String authorization) {
++        return cards.listCards(requireCustomer(authorization));
++    }
++
++    /** GET /retail/cards/{cardId} */
++    public CardView getCard(String cardId, String authorization) {
++        try {
++            return cards.getCard(cardId, requireCustomer(authorization));
++        } catch (CardApiException e) {
++            throw mapError(e);
++        }
++    }
++
++    private String requireCustomer(String authorization) {
++        String id = sessions.customerIdOf(authorization);
++        if (id == null || id.isBlank()) throw new BffException(401, "AUTH-401");
++        return id;
++    }
++
++    private static BffException mapError(CardApiException e) {
++        return switch (e.status) {
++            case 403 -> new BffException(403, "CARD-403");
++            case 404 -> new BffException(404, "CARD-404");
++            case 409 -> new BffException(409, "CARD-409");
++            default -> new BffException(e.status, e.code);
++        };
++    }
++}
+diff --git a/src/CardLockServiceTest.java b/src/CardLockServiceTest.java
+new file mode 100644
+index 0000000..d765a36
+--- /dev/null
++++ b/src/CardLockServiceTest.java
+@@ -0,0 +1,193 @@
++import java.util.ArrayList;
++import java.util.List;
++
++public class CardLockServiceTest {
++
++    static class Calls {
++        List<String[]> puts = new ArrayList<>();
++        int stepUpCalls = 0;
++        CardLockService.CardApiException toThrow;
++        CardLockService.LockResult result = new CardLockService.LockResult("c1", "CUSTOMER_LOCKED", "2026-01-01T00:00:00Z", true);
++    }
++
++    static CardLockService svc(Calls c, boolean stepUpOk) {
++        CardLockService.SessionResolver s = a -> "good".equals(a) ? "cust1" : null;
++        CardLockService.PartyAuthentication p = (a, cu, t) -> { c.stepUpCalls++; return stepUpOk; };
++        CardLockService.CreditCardClient cc = new CardLockService.CreditCardClient() {
++            public CardLockService.LockResult putLockStatus(String cardId, String action, String customerId, String channel, String requestId) {
++                c.puts.add(new String[]{cardId, action, customerId, channel, requestId});
++                if (c.toThrow != null) throw c.toThrow;
++                return c.result;
++            }
++            public CardLockService.CardView getCard(String cardId, String customerId) {
++                if (c.toThrow != null) throw c.toThrow;
++                return new CardLockService.CardView(cardId, "BANK_LOCKED", "2026-01-01T00:00:00Z");
++            }
++            public List<CardLockService.CardView> listCards(String customerId) {
++                return List.of(new CardLockService.CardView("c1", "CUSTOMER_LOCKED", "t"),
++                               new CardLockService.CardView("c2", "NONE", null));
++            }
++        };
++        return new CardLockService(s, p, cc);
++    }
++
++    static void check(boolean cond, String msg) {
++        if (!cond) throw new AssertionError(msg);
++    }
++
++    static void expect(Runnable r, int status, String code, String name) {
++        try {
++            r.run();
++        } catch (CardLockService.BffException e) {
++            check(e.status == status && code.equals(e.code), name + ": nhan " + e.status + " " + e.code);
++            return;
++        }
++        throw new AssertionError(name + ": khong nem loi");
++    }
++
++    public static void main(String[] args) {
++        // khoa thanh cong
++        Calls c = new Calls();
++        var r = svc(c, true).changeLock(CardLockService.Action.LOCK, "c1", "good", "idem-1", "tok");
++        check(r.lockStatus().equals("CUSTOMER_LOCKED") && r.cardId().equals("c1"), "lock response");
++        check(r.updatedAt() != null, "updatedAt");
++        check(c.puts.size() == 1, "goi credit-card 1 lan");
++        String[] p = c.puts.get(0);
++        check(p[1].equals("LOCK") && p[2].equals("cust1") && p[3].equals("MOBILE_APP") && p[4].equals("idem-1"),
++                "tham so goi credit-card");
++        System.out.println("PASS khoa the thanh cong, customerId lay tu phien, kenh MOBILE_APP");
++
++        // mo khoa thanh cong
++        c = new Calls();
++        c.result = new CardLockService.LockResult("c1", "NONE", null, true);
++        r = svc(c, true).changeLock(CardLockService.Action.UNLOCK, "c1", "good", "idem-2", "tok");
++        check(r.lockStatus().equals("NONE") && r.updatedAt() != null, "unlock response");
++        check(c.puts.get(0)[1].equals("UNLOCK"), "action UNLOCK");
++        System.out.println("PASS mo khoa thanh cong");
++
++        // idempotent changed=false van 200
++        c = new Calls();
++        c.result = new CardLockService.LockResult("c1", "CUSTOMER_LOCKED", "t", false);
++        r = svc(c, true).changeLock(CardLockService.Action.LOCK, "c1", "good", "idem-3", "tok");
++        check(r.lockStatus().equals("CUSTOMER_LOCKED"), "idempotent");
++        System.out.println("PASS khoa lai the da khoa tra thanh cong");
++
++        // phien khong hop le
++        for (String a : new String[]{"bad", null, ""}) {
++            Calls c2 = new Calls();
++            expect(() -> svc(c2, true).changeLock(CardLockService.Action.LOCK, "c1", a, "k", "tok"),
++                    401, "AUTH-401", "phien sai");
++            check(c2.puts.isEmpty() && c2.stepUpCalls == 0, "khong goi gi khi phien sai");
++        }
++        System.out.println("PASS phien khong hop le -> 401 AUTH-401");
++
++        // xac thuc bo sung that bai
++        c = new Calls();
++        Calls cf = c;
++        expect(() -> svc(cf, false).changeLock(CardLockService.Action.LOCK, "c1", "good", "k", "tok"),
++                403, "CARD-4031", "stepup fail");
++        check(c.puts.isEmpty(), "khong goi credit-card khi xac thuc that bai");
++        System.out.println("PASS xac thuc bo sung that bai -> 403 CARD-4031, trang thai giu nguyen");
++
++        // authToken thieu/rong (huy)
++        for (String t : new String[]{null, "", "  "}) {
++            Calls c3 = new Calls();
++            expect(() -> svc(c3, true).changeLock(CardLockService.Action.UNLOCK, "c1", "good", "k", t),
++                    403, "CARD-4031", "token rong");
++            check(c3.puts.isEmpty(), "khong goi credit-card khi token rong");
++        }
++        System.out.println("PASS authToken thieu/rong -> 403 CARD-4031");
++
++        // anh xa loi credit-card
++        int[] sts = {403, 404, 409};
++        String[] codes = {"CARD-403", "CARD-404", "CARD-409"};
++        for (int i = 0; i < sts.length; i++) {
++            Calls ce = new Calls();
++            ce.toThrow = new CardLockService.CardApiException(sts[i], "x");
++            int st = sts[i]; String cd = codes[i];
++            expect(() -> svc(ce, true).changeLock(CardLockService.Action.UNLOCK, "c1", "good", "k", "tok"),
++                    st, cd, "map " + st);
++        }
++        System.out.println("PASS anh xa 403/404/409 tu credit-card -> CARD-403/404/409");
++
++        // 422 giu nguyen
++        Calls c4 = new Calls();
++        c4.toThrow = new CardLockService.CardApiException(422, "UNPROCESSABLE");
++        expect(() -> svc(c4, true).changeLock(CardLockService.Action.LOCK, "c1", "good", "k", "tok"),
++                422, "UNPROCESSABLE", "422");
++        System.out.println("PASS 422 duoc chuyen tiep");
++
++        // danh sach/chi tiet kem lockStatus
++        var list = svc(new Calls(), true).listCards("good");
++        check(list.size() == 2 && list.get(0).lockStatus().equals("CUSTOMER_LOCKED"), "list lockStatus");
++        var card = svc(new Calls(), true).getCard("c1", "good");
++        check(card.lockStatus().equals("BANK_LOCKED") && card.lockedAt() != null, "detail lockStatus");
++        expect(() -> svc(new Calls(), true).listCards("bad"), 401, "AUTH-401", "list 401");
++        expect(() -> svc(new Calls(), true).getCard("c1", "bad"), 401, "AUTH-401", "detail 401");
++        Calls c5 = new Calls();
++        c5.toThrow = new CardLockService.CardApiException(404, "x");
++        expect(() -> svc(c5, true).getCard("zz", "good"), 404, "CARD-404", "detail 404");
++        Calls c6 = new Calls();
++        c6.toThrow = new CardLockService.CardApiException(403, "x");
++        expect(() -> svc(c6, true).getCard("other", "good"), 403, "CARD-403", "detail 403");
++        System.out.println("PASS danh sach/chi tiet tra lockStatus, lockedAt va anh xa loi");
++
++        // xac thuc bo sung nhan dung phien, customerId (tu phien) va authToken
++        String[] seen = new String[3];
++        List<String> order = new ArrayList<>();
++        String[] ccArgs = new String[1];
++        CardLockService.CreditCardClient rec = new CardLockService.CreditCardClient() {
++            public CardLockService.LockResult putLockStatus(String cardId, String action, String customerId, String channel, String requestId) {
++                order.add("put");
++                ccArgs[0] = customerId;
++                return new CardLockService.LockResult(cardId, "NONE", null, true);
++            }
++            public CardLockService.CardView getCard(String cardId, String customerId) {
++                ccArgs[0] = customerId;
++                return new CardLockService.CardView(cardId, "NONE", null);
++            }
++            public List<CardLockService.CardView> listCards(String customerId) {
++                ccArgs[0] = customerId;
++                return List.of();
++            }
++        };
++        var svc2 = new CardLockService(a -> "good".equals(a) ? "cust9" : null,
++                (a, cu, t) -> { order.add("auth"); seen[0] = a; seen[1] = cu; seen[2] = t; return true; }, rec);
++        svc2.changeLock(CardLockService.Action.UNLOCK, "c1", "good", "k", "tok-xyz");
++        check("good".equals(seen[0]) && "cust9".equals(seen[1]) && "tok-xyz".equals(seen[2]), "tham so xac thuc bo sung");
++        check(order.equals(List.of("auth", "put")), "xac thuc bo sung truoc khi goi credit-card");
++        check("cust9".equals(ccArgs[0]), "customerId lay tu phien");
++        svc2.getCard("c1", "good");
++        check("cust9".equals(ccArgs[0]), "chi tiet dung customerId tu phien");
++        svc2.listCards("good");
++        check("cust9".equals(ccArgs[0]), "danh sach dung customerId tu phien");
++        System.out.println("PASS xac thuc bo sung dung tham so va chay truoc credit-card; chi dung customerId cua phien");
++
++        // mo khoa the BANK_LOCKED khong doi trang thai: 409 va khong co ket qua thanh cong
++        Calls cb = new Calls();
++        cb.toThrow = new CardLockService.CardApiException(409, "CARD-409");
++        expect(() -> svc(cb, true).changeLock(CardLockService.Action.UNLOCK, "c1", "good", "k", "tok"),
++                409, "CARD-409", "bank locked unlock");
++        expect(() -> svc(cb, true).changeLock(CardLockService.Action.LOCK, "c1", "good", "k", "tok"),
++                409, "CARD-409", "bank locked lock");
++        System.out.println("PASS the BANK_LOCKED -> 409 CARD-409 khi khoa/mo khoa");
++
++        // mo khoa idempotent khi the dang hoat dong
++        Calls ci = new Calls();
++        ci.result = new CardLockService.LockResult("c1", "NONE", null, false);
++        var ri = svc(ci, true).changeLock(CardLockService.Action.UNLOCK, "c1", "good", "k", "tok");
++        check(ri.lockStatus().equals("NONE") && ri.cardId().equals("c1") && ri.updatedAt() != null, "unlock idempotent");
++        System.out.println("PASS mo khoa the dang hoat dong tra thanh cong (idempotent)");
++
++        // the cua nguoi khac khi khoa -> 403 CARD-403 va 404 khi khong co the
++        Calls co = new Calls();
++        co.toThrow = new CardLockService.CardApiException(403, "x");
++        expect(() -> svc(co, true).changeLock(CardLockService.Action.LOCK, "other", "good", "k", "tok"),
++                403, "CARD-403", "the nguoi khac");
++        Calls cn = new Calls();
++        cn.toThrow = new CardLockService.CardApiException(404, "x");
++        expect(() -> svc(cn, true).changeLock(CardLockService.Action.LOCK, "none", "good", "k", "tok"),
++                404, "CARD-404", "khong co the");
++        System.out.println("PASS khoa the nguoi khac -> CARD-403, khong co the -> CARD-404");
++    }
++}
+
+### channels/retail-mobile-app
+diff --git a/src/cardLock.ts b/src/cardLock.ts
+new file mode 100644
+index 0000000..a70e85d
+--- /dev/null
++++ b/src/cardLock.ts
+@@ -0,0 +1,107 @@
++// Khóa/Mở khóa tạm thời thẻ tín dụng. Hợp đồng: retail-bff-api.
++
++export type LockStatus = "NONE" | "CUSTOMER_LOCKED" | "BANK_LOCKED";
++
++export interface CreditCard {
++  cardId: string;
++  lockStatus: LockStatus;
++  lockedAt?: string;
++}
++
++export interface LockResponse {
++  cardId: string;
++  lockStatus: "CUSTOMER_LOCKED" | "NONE";
++  updatedAt: string;
++}
++
++export class ApiError extends Error {
++  constructor(public status: number, public code: string) {
++    super(code);
++  }
++}
++
++// Gọi BFF: POST /retail/cards/{cardId}/lock|unlock
++export interface CardLockApi {
++  changeLock(
++    cardId: string,
++    action: "lock" | "unlock",
++    authToken: string,
++    idempotencyKey: string
++  ): Promise<LockResponse>;
++}
++
++// Xác thực bổ sung OTP/sinh trắc (party-authentication). Trả null nếu khách hủy.
++export interface StepUpAuth {
++  authenticate(): Promise<string | null>;
++}
++
++export type LockResult =
++  | { ok: true; card: CreditCard }
++  | { ok: false; card: CreditCard; message: string };
++
++export const BANK_LOCKED_MESSAGE =
++  "Thẻ đang bị khóa bởi ngân hàng. Vui lòng liên hệ ngân hàng để được hỗ trợ.";
++
++export interface CardLockView {
++  statusLabel: string | null;
++  buttonLabel: string | null; // null = ẩn nút
++  buttonDisabled: boolean;
++  hint: string | null;
++}
++
++// Sao kê, dư nợ, thanh toán dư nợ không phụ thuộc lockStatus nên không xử lý ở đây.
++export function lockView(card: CreditCard): CardLockView {
++  switch (card.lockStatus) {
++    case "CUSTOMER_LOCKED":
++      return { statusLabel: "Đang khóa", buttonLabel: "Mở khóa thẻ", buttonDisabled: false, hint: null };
++    case "BANK_LOCKED":
++      return { statusLabel: "Đang khóa", buttonLabel: "Mở khóa thẻ", buttonDisabled: true, hint: BANK_LOCKED_MESSAGE };
++    default:
++      return { statusLabel: null, buttonLabel: "Khóa thẻ", buttonDisabled: false, hint: null };
++  }
++}
++
++export async function toggleLock(
++  card: CreditCard,
++  api: CardLockApi,
++  auth: StepUpAuth,
++  newKey: () => string
++): Promise<LockResult> {
++  if (card.lockStatus === "BANK_LOCKED") {
++    return { ok: false, card, message: BANK_LOCKED_MESSAGE };
++  }
++  const action = card.lockStatus === "CUSTOMER_LOCKED" ? "unlock" : "lock";
++
++  const token = await auth.authenticate();
++  if (!token) {
++    return { ok: false, card, message: "Đã hủy xác thực. Trạng thái thẻ không thay đổi." };
++  }
++
++  try {
++    const res = await api.changeLock(card.cardId, action, token, newKey());
++    return {
++      ok: true,
++      card: { ...card, lockStatus: res.lockStatus, lockedAt: res.lockStatus === "NONE" ? undefined : res.updatedAt },
++    };
++  } catch (e) {
++    return { ok: false, card, message: errorMessage(e) };
++  }
++}
++
++function errorMessage(e: unknown): string {
++  const code = e instanceof ApiError ? e.code : "";
++  switch (code) {
++    case "CARD-4031":
++      return "Xác thực thất bại hoặc bị hủy. Trạng thái thẻ không thay đổi.";
++    case "CARD-409":
++      return BANK_LOCKED_MESSAGE;
++    case "CARD-403":
++      return "Thẻ không thuộc về bạn.";
++    case "CARD-404":
++      return "Không tìm thấy thẻ.";
++    case "AUTH-401":
++      return "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.";
++    default:
++      return "Không thể thực hiện lúc này. Trạng thái thẻ không thay đổi.";
++  }
++}

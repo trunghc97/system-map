@@ -1,0 +1,6 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0019,customer-offer,https://git.example.local/sales/customer-offer.git,develop,service,mvn -q verify,"chào bán, mở sản phẩm, đăng ký sản phẩm",,customer-offer-api,product/product-directory-api; party/party-lifecycle-api; risk/credit-rating-api
+APP-0020,campaign-execution,https://git.example.local/sales/campaign-execution.git,develop,service,mvn -q verify,"chiến dịch, khuyến mãi, tiếp thị",,campaign-execution-api,party/party-directory-api; channels/notification-hub-api
+APP-0021,servicing-case,https://git.example.local/sales/servicing-case.git,develop,service,mvn -q verify,"khiếu nại, tra soát, yêu cầu hỗ trợ",,servicing-case-api,party/party-directory-api; payments/payment-execution-api
+APP-0022,lead-opportunity,https://git.example.local/sales/lead-opportunity.git,develop,service,mvn -q verify,"khách hàng tiềm năng, lead, cơ hội bán",,lead-opportunity-api,party/party-directory-api; party/customer-relationship-api
+APP-0023,servicing-order,https://git.example.local/sales/servicing-order.git,develop,service,mvn -q verify,"đổi thông tin, yêu cầu dịch vụ, đổi địa chỉ",,servicing-order-api,party/party-directory-api; party/customer-agreement-api

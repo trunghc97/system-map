@@ -1,0 +1,16 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: collateral
+spec:
+  owner: lending-team
+  domain: operations-and-execution
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: loans
+spec:
+  owner: lending-team
+  domain: operations-and-execution

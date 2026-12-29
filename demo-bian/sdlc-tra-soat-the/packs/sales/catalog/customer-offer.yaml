@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-offer
+  description: "Điều phối quy trình chào bán và mở sản phẩm mới (BIAN: Customer Offer)"
+  annotations:
+    system-map.local/remote: https://git.example.local/sales/customer-offer.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "chào bán, mở sản phẩm, đăng ký sản phẩm"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: sales-team
+  system: sales
+  providesApis: ["customer-offer-api"]
+  consumesApis: ["product/product-directory-api", "party/party-lifecycle-api", "risk/credit-rating-api"]

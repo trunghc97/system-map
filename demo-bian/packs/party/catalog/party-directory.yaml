@@ -1,0 +1,18 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: party-directory
+  description: "Hồ sơ gốc của khách hàng cá nhân và doanh nghiệp (BIAN: Party Reference Data Directory)"
+  annotations:
+    system-map.local/remote: https://git.example.local/party/party-directory.git
+    system-map.local/default-branch: develop
+    system-map.local/keywords: "hồ sơ khách hàng, CIF, thông tin khách hàng"
+    system-map.local/build: "mvn -q verify"
+    system-map.local/verified-at: "2026-12-28"
+spec:
+  type: service
+  lifecycle: production
+  owner: party-team
+  system: party-reference
+  providesApis: ["party-directory-api"]
+  consumesApis: []

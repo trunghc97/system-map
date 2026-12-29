@@ -1,0 +1,5 @@
+﻿app_id,repo,remote,nhanh,loai,build,tu_khoa,mo_ta,cung_cap_api,goi_api
+APP-0074,financial-accounting,https://git.example.local/finance/financial-accounting.git,develop,service,mvn -q verify,"sổ cái, GL, hạch toán cuối ngày, EOD",,financial-accounting-api,deposits/position-keeping-api
+APP-0075,regulatory-reporting,https://git.example.local/finance/regulatory-reporting.git,develop,service,mvn -q verify,"báo cáo NHNN, báo cáo thống kê",,regulatory-reporting-api,financial-accounting-api; risk/credit-rating-api; risk/aml-screening-api
+APP-0076,account-reconciliation,https://git.example.local/finance/account-reconciliation.git,develop,service,mvn -q verify,"đối soát, đối chiếu, nostro",,account-reconciliation-api,deposits/position-keeping-api; payments/ach-operations-api; payments/swift-gateway-api
+APP-0077,customer-tax,https://git.example.local/finance/customer-tax.git,develop,service,mvn -q verify,"thuế, khấu trừ thuế",,customer-tax-api,financial-accounting-api; party/party-directory-api

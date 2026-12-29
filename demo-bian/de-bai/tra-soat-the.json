@@ -1,0 +1,5 @@
+{
+ "yeu_cau": "Khách hàng cá nhân muốn gửi yêu cầu tra soát một giao dịch thẻ tín dụng ngay trên app mobile và theo dõi tình trạng xử lý. Khoản đang tra soát không bị tính vào số tiền thanh toán tối thiểu của kỳ sao kê.",
+ "su_co": "Khách gọi lên: đã gửi tra soát một giao dịch thẻ trên app và thấy hồ sơ đang xử lý, nhưng số tiền tối thiểu phải trả vẫn gồm cả khoản đó. Kiểm tra ở service nào, theo luồng gọi nào?",
+ "tra_thu": "khoản đang tra soát vẫn bị tính vào số tiền tối thiểu"
+}
